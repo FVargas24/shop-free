@@ -57,6 +57,7 @@ Route::prefix('{empresa}')->group(function () {
 
         Route::get('personalizar', [\App\Http\Controllers\EmpresaPersonalizacionController::class, 'edit'])->name('personalizar.edit');
         Route::patch('personalizar', [\App\Http\Controllers\EmpresaPersonalizacionController::class, 'update'])->name('personalizar.update');
+        Route::post('personalizar/imagen', [\App\Http\Controllers\EmpresaPersonalizacionController::class, 'uploadImagen'])->name('personalizar.imagen.upload');
 
         // Move settings inside
         require __DIR__.'/settings.php';

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 
+import { ImageUploadField } from '@/components/personalizar/ImageUploadField';
 import {
     createDefaultStorefrontConfig,
     type StorefrontConfig,
@@ -13,6 +14,7 @@ import { Label } from '@/components/ui/label';
 
 interface SectionEditorProps {
     config: StorefrontConfig;
+    empresaSlug: string;
     nombreEmpresa: string;
     descripcion?: string;
     onChange: (nextConfig: StorefrontConfig) => void;
@@ -28,6 +30,7 @@ const SECTION_LABELS: Record<StorefrontSectionType, string> = {
 
 export function SectionEditor({
     config,
+    empresaSlug,
     nombreEmpresa,
     descripcion,
     onChange,
@@ -198,15 +201,12 @@ export function SectionEditor({
                                                     className="h-8 text-xs"
                                                 />
                                             </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">URL Imagen Slide 1 (opcional)</Label>
-                                                <Input
-                                                    value={(props.imageUrl as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'imageUrl', e.target.value)}
-                                                    placeholder="https://..."
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
+                                            <ImageUploadField
+                                                label="Imagen Slide 1 (opcional)"
+                                                value={(props.imageUrl as string) || ''}
+                                                empresaSlug={empresaSlug}
+                                                onChange={(url) => updateProp(section.id, 'imageUrl', url)}
+                                            />
                                             <div className="grid gap-1">
                                                 <Label className="text-[11px]">Texto del botón</Label>
                                                 <Input
@@ -223,15 +223,12 @@ export function SectionEditor({
                                                     className="h-8 text-xs"
                                                 />
                                             </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">URL Imagen Slide 2 (opcional)</Label>
-                                                <Input
-                                                    value={(props.slide2ImageUrl as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'slide2ImageUrl', e.target.value)}
-                                                    placeholder="https://..."
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
+                                            <ImageUploadField
+                                                label="Imagen Slide 2 (opcional)"
+                                                value={(props.slide2ImageUrl as string) || ''}
+                                                empresaSlug={empresaSlug}
+                                                onChange={(url) => updateProp(section.id, 'slide2ImageUrl', url)}
+                                            />
                                         </>
                                     )}
 
@@ -306,15 +303,12 @@ export function SectionEditor({
                                                     className="h-8 text-xs"
                                                 />
                                             </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">URL de imagen de fondo</Label>
-                                                <Input
-                                                    value={(props.imageUrl as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'imageUrl', e.target.value)}
-                                                    placeholder="https://..."
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
+                                            <ImageUploadField
+                                                label="Imagen de fondo (opcional)"
+                                                value={(props.imageUrl as string) || ''}
+                                                empresaSlug={empresaSlug}
+                                                onChange={(url) => updateProp(section.id, 'imageUrl', url)}
+                                            />
                                         </>
                                     )}
 

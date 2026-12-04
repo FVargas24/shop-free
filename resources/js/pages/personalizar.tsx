@@ -15,6 +15,7 @@ import {
 import { useState } from 'react';
 
 import { BackgroundPattern } from '@/components/catalog/background-pattern';
+import { ImageUploadField } from '@/components/personalizar/ImageUploadField';
 import { SectionEditor } from '@/components/personalizar/SectionEditor';
 import { StorefrontRenderer } from '@/components/storefront/StorefrontRenderer';
 import {
@@ -197,6 +198,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                         {activeTab === 'secciones' ? (
                             <SectionEditor
                                 config={data.storefront_config}
+                                empresaSlug={slug}
                                 nombreEmpresa={data.nombre_empresa}
                                 descripcion={data.descripcion}
                                 onChange={(next) => setData('storefront_config', next)}
@@ -370,18 +372,12 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                             className="h-9 text-xs"
                                         />
                                     </div>
-                                    <div className="grid gap-1.5">
-                                        <Label htmlFor="logo_url" className="text-xs font-semibold">
-                                            URL del Logo (opcional)
-                                        </Label>
-                                        <Input
-                                            id="logo_url"
-                                            value={data.logo_url}
-                                            onChange={(e) => setData('logo_url', e.target.value)}
-                                            placeholder="https://..."
-                                            className="h-9 text-xs"
-                                        />
-                                    </div>
+                                    <ImageUploadField
+                                        label="Logo de la Tienda (opcional)"
+                                        value={data.logo_url}
+                                        empresaSlug={slug}
+                                        onChange={(url) => setData('logo_url', url)}
+                                    />
                                 </div>
                             </div>
                         )}

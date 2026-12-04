@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Tenant\UpdatePersonalizacionRequest;
+use App\Http\Requests\Tenant\UploadImagenPersonalizacionRequest;
 use App\Services\PersonalizacionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -31,5 +33,13 @@ class EmpresaPersonalizacionController extends Controller
         $this->personalizacionService->actualizar($empresa, $request->validated());
 
         return back()->with('success', 'Catálogo personalizado con éxito');
+    }
+
+    public function uploadImagen(UploadImagenPersonalizacionRequest $request): JsonResponse
+    {
+        $empresa = $request->user()->empresa;
+        $url = $this->personalizacionService->guardarImagen($empresa, $request->file('imagen'));
+
+        return response()->json(['url' => $url]);
     }
 }

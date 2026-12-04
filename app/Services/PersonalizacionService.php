@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Empresa;
+use Illuminate\Http\UploadedFile;
 
 class PersonalizacionService
 {
@@ -111,5 +112,15 @@ class PersonalizacionService
         $empresa->update($data);
 
         return $empresa->fresh();
+    }
+
+    /**
+     * Almacena una imagen de personalización en el disco público y devuelve su URL relativa.
+     */
+    public function guardarImagen(Empresa $empresa, UploadedFile $archivo): string
+    {
+        $path = $archivo->store("personalizacion/{$empresa->id}", 'public');
+
+        return '/storage/' . $path;
     }
 }
