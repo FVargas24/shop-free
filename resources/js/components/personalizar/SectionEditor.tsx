@@ -64,6 +64,65 @@ export function SectionEditor({
         onChange(createDefaultStorefrontConfig(nombreEmpresa, descripcion));
     };
 
+    const renderImageFitControls = (section: StorefrontSection) => {
+        const props = section.props || {};
+        const currentFit = (props.imageFit as string) || 'cover';
+        const currentPos = (props.imagePosition as string) || 'center';
+
+        return (
+            <div className="space-y-2 pt-1">
+                <div className="grid gap-1">
+                    <Label className="text-[11px]">Ajuste de imagen</Label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                        {[
+                            { id: 'cover', label: 'Llenar (Cover)' },
+                            { id: 'contain', label: 'Completa (Sin recorte)' },
+                        ].map((opt) => (
+                            <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => updateProp(section.id, 'imageFit', opt.id)}
+                                className={`py-1.5 px-2 rounded-lg border text-[11px] font-semibold ${
+                                    currentFit === opt.id
+                                        ? 'border-primary bg-primary/10 text-primary'
+                                        : 'border-border bg-background'
+                                }`}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {currentFit === 'cover' && (
+                    <div className="grid gap-1">
+                        <Label className="text-[11px]">Encuadre vertical</Label>
+                        <div className="grid grid-cols-3 gap-1.5">
+                            {[
+                                { id: 'top', label: 'Arriba' },
+                                { id: 'center', label: 'Centro' },
+                                { id: 'bottom', label: 'Abajo' },
+                            ].map((opt) => (
+                                <button
+                                    key={opt.id}
+                                    type="button"
+                                    onClick={() => updateProp(section.id, 'imagePosition', opt.id)}
+                                    className={`py-1 rounded-lg border text-[11px] font-medium ${
+                                        currentPos === opt.id
+                                            ? 'border-primary bg-primary/10 text-primary font-semibold'
+                                            : 'border-border bg-background'
+                                    }`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -229,6 +288,7 @@ export function SectionEditor({
                                                 empresaSlug={empresaSlug}
                                                 onChange={(url) => updateProp(section.id, 'slide2ImageUrl', url)}
                                             />
+                                            {renderImageFitControls(section)}
                                         </>
                                     )}
 
@@ -309,6 +369,7 @@ export function SectionEditor({
                                                 empresaSlug={empresaSlug}
                                                 onChange={(url) => updateProp(section.id, 'imageUrl', url)}
                                             />
+                                            {renderImageFitControls(section)}
                                         </>
                                     )}
 

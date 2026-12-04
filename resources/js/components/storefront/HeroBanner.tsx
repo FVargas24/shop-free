@@ -12,9 +12,17 @@ interface HeroBannerProps {
     slide2Title?: string;
     slide2Subtitle?: string;
     slide2ImageUrl?: string;
+    imageFit?: 'cover' | 'contain';
+    imagePosition?: 'center' | 'top' | 'bottom';
     accentHex: string;
     isPreview?: boolean;
 }
+
+const POSITION_CLASSES: Record<'center' | 'top' | 'bottom', string> = {
+    center: 'object-center',
+    top: 'object-top',
+    bottom: 'object-bottom',
+};
 
 export function HeroBanner({
     badge,
@@ -25,6 +33,8 @@ export function HeroBanner({
     slide2Title,
     slide2Subtitle,
     slide2ImageUrl,
+    imageFit = 'cover',
+    imagePosition = 'center',
     accentHex,
     isPreview = false,
 }: HeroBannerProps) {
@@ -49,6 +59,8 @@ export function HeroBanner({
 
     const [activeSlide, setActiveSlide] = useState(0);
     const current = slides[activeSlide] || slides[0];
+    const isContain = imageFit === 'contain';
+    const posClass = POSITION_CLASSES[imagePosition] || 'object-center';
 
     const scrollToCatalog = () => {
         if (isPreview) return;
@@ -57,16 +69,25 @@ export function HeroBanner({
 
     return (
         <section className="relative w-full overflow-hidden bg-zinc-950 text-white">
-            <div className="relative min-h-[360px] sm:min-h-[440px] md:min-h-[500px] flex items-center">
-                {/* Fondo: Imagen full-width o gradiente limpio */}
+            <div className="relative w-full min-h-[340px] sm:min-h-[420px] md:aspect-[16/7] md:max-h-[600px] flex items-center">
                 {current.imageUrl ? (
                     <>
+                        {isContain && (
+                            <img
+                                src={current.imageUrl}
+                                alt=""
+                                aria-hidden="true"
+                                className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45"
+                            />
+                        )}
                         <img
                             src={current.imageUrl}
                             alt={current.title}
-                            className="absolute inset-0 w-full h-full object-cover"
+                            className={`absolute inset-0 w-full h-full ${
+                                isContain ? 'object-contain' : `object-cover ${posClass}`
+                            }`}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/15" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
                     </>
                 ) : (
                     <div
@@ -77,8 +98,7 @@ export function HeroBanner({
                     />
                 )}
 
-                {/* Contenido */}
-                <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-14">
+                <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-12">
                     <div className="max-w-xl space-y-4">
                         {current.badge && (
                             <span
@@ -115,7 +135,6 @@ export function HeroBanner({
                     </div>
                 </div>
 
-                {/* Indicadores de puntos centrados abajo (estilo Imagen 1) */}
                 <div className="absolute bottom-5 inset-x-0 z-10 flex items-center justify-center gap-2">
                     {slides.map((_, index) => (
                         <button

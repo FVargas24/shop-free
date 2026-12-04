@@ -12,7 +12,7 @@ import {
     Sparkles,
     Type,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { BackgroundPattern } from '@/components/catalog/background-pattern';
 import { ImageUploadField } from '@/components/personalizar/ImageUploadField';
@@ -107,6 +107,23 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
 
     const [activeTab, setActiveTab] = useState<'estilo' | 'secciones'>('secciones');
     const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('desktop');
+    const previewContainerRef = useRef<HTMLDivElement>(null);
+    const [desktopScale, setDesktopScale] = useState(1);
+
+    useEffect(() => {
+        const el = previewContainerRef.current;
+        if (!el) return;
+
+        const updateScale = () => {
+            const width = el.clientWidth;
+            setDesktopScale(width > 0 ? Math.min(1, width / 1280) : 1);
+        };
+
+        updateScale();
+        const observer = new ResizeObserver(updateScale);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
 
     const initialConfig =
         storefrontConfig?.sections?.length > 0
@@ -434,7 +451,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                         </div>
                     </div>
 
-                    <div className="flex-1 flex items-center justify-center overflow-auto">
+                    <div ref={previewContainerRef} className="flex-1 flex items-center justify-center overflow-auto">
                         <div
                             className={`transition-all duration-300 rounded-2xl shadow-2xl border border-border overflow-hidden bg-background ${
                                 previewDevice === 'mobile'
@@ -442,30 +459,44 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                     : 'w-full h-full max-h-[85vh]'
                             }`}
                         >
-                            <BackgroundPattern
-                                isMockup={true}
-                                variant={data.fondo_estilo}
-                                className={`h-full overflow-y-auto ${currentFont.fontClass}`}
+                            <div
+                                className="h-full overflow-y-auto overflow-x-hidden"
+                                style={
+                                    previewDevice === 'desktop'
+                                        ? {
+                                              width: '1280px',
+                                              height: `${100 / desktopScale}%`,
+                                              transform: `scale(${desktopScale})`,
+                                              transformOrigin: 'top left',
+                                          }
+                                        : undefined
+                                }
                             >
-                                <StorefrontRenderer
-                                    empresa={previewEmpresa}
-                                    productos={previewProducts}
-                                    storefrontConfig={data.storefront_config}
-                                    accentHex={currentTheme.bgHex}
-                                    layout={(data.layout_vista as 'grid' | 'list') || 'grid'}
-                                    onLayoutChange={(next) => setData('layout_vista', next)}
-                                    cartCount={0}
-                                    searchQuery=""
-                                    onSearchChange={() => {}}
-                                    selectedTallaFilter="all"
-                                    onTallaFilterChange={() => {}}
-                                    recentlyAddedId={null}
-                                    onOpenCart={() => {}}
-                                    onOpenQuickView={() => {}}
-                                    onQuickAdd={() => {}}
-                                    isPreview={true}
-                                />
-                            </BackgroundPattern>
+                                <BackgroundPattern
+                                    isMockup={true}
+                                    variant={data.fondo_estilo}
+                                    className={`min-h-full ${currentFont.fontClass}`}
+                                >
+                                    <StorefrontRenderer
+                                        empresa={previewEmpresa}
+                                        productos={previewProducts}
+                                        storefrontConfig={data.storefront_config}
+                                        accentHex={currentTheme.bgHex}
+                                        layout={(data.layout_vista as 'grid' | 'list') || 'grid'}
+                                        onLayoutChange={(next) => setData('layout_vista', next)}
+                                        cartCount={0}
+                                        searchQuery=""
+                                        onSearchChange={() => {}}
+                                        selectedTallaFilter="all"
+                                        onTallaFilterChange={() => {}}
+                                        recentlyAddedId={null}
+                                        onOpenCart={() => {}}
+                                        onOpenQuickView={() => {}}
+                                        onQuickAdd={() => {}}
+                                        isPreview={true}
+                                    />
+                                </BackgroundPattern>
+                            </div>
                         </div>
                     </div>
                 </div>

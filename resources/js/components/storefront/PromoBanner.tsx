@@ -7,11 +7,19 @@ interface PromoBannerProps {
     subtitle?: string;
     ctaText?: string;
     imageUrl?: string;
+    imageFit?: 'cover' | 'contain';
+    imagePosition?: 'center' | 'top' | 'bottom';
     accentHex: string;
     isPreview?: boolean;
 }
 
 const COLLECTION_PILLS = ['Novedades', 'Favoritos', 'Esenciales', 'Ofertas'];
+
+const POSITION_CLASSES: Record<'center' | 'top' | 'bottom', string> = {
+    center: 'object-center',
+    top: 'object-top',
+    bottom: 'object-bottom',
+};
 
 export function PromoBanner({
     eyebrow,
@@ -19,10 +27,14 @@ export function PromoBanner({
     subtitle,
     ctaText,
     imageUrl,
+    imageFit = 'cover',
+    imagePosition = 'center',
     accentHex,
     isPreview = false,
 }: PromoBannerProps) {
     const [activeCollection, setActiveCollection] = useState(0);
+    const isContain = imageFit === 'contain';
+    const posClass = POSITION_CLASSES[imagePosition] || 'object-center';
 
     const handleStep = (delta: number) => {
         setActiveCollection((prev) => (prev + delta + COLLECTION_PILLS.length) % COLLECTION_PILLS.length);
@@ -30,15 +42,25 @@ export function PromoBanner({
 
     return (
         <section id="promo" className="relative w-full overflow-hidden bg-zinc-900 text-white">
-            <div className="relative min-h-[340px] sm:min-h-[400px] flex flex-col justify-between">
+            <div className="relative w-full min-h-[340px] sm:min-h-[380px] md:aspect-[16/6] md:max-h-[520px] flex flex-col justify-between">
                 {imageUrl ? (
                     <>
+                        {isContain && (
+                            <img
+                                src={imageUrl}
+                                alt=""
+                                aria-hidden="true"
+                                className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45"
+                            />
+                        )}
                         <img
                             src={imageUrl}
                             alt={title || 'Colección'}
-                            className="absolute inset-0 w-full h-full object-cover"
+                            className={`absolute inset-0 w-full h-full ${
+                                isContain ? 'object-contain' : `object-cover ${posClass}`
+                            }`}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
                     </>
                 ) : (
                     <div
@@ -49,8 +71,7 @@ export function PromoBanner({
                     />
                 )}
 
-                {/* Contenido izquierda (estilo Imagen 3) */}
-                <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 pt-12 pb-8 flex-1 flex items-center">
+                <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 pt-10 pb-6 flex-1 flex items-center">
                     <div className="max-w-md space-y-3">
                         <span className="text-xs font-medium text-white/80 tracking-wide block">
                             {eyebrow || 'Colección Destacada'}
@@ -81,7 +102,6 @@ export function PromoBanner({
                     </div>
                 </div>
 
-                {/* Barra inferior translúcida con círculos (estilo Imagen 3) */}
                 <div className="relative z-10 w-full bg-white/15 backdrop-blur-md py-4 px-4">
                     <div className="max-w-5xl mx-auto flex items-center justify-center gap-3 sm:gap-5">
                         <button

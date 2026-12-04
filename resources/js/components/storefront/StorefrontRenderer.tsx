@@ -81,6 +81,8 @@ export function StorefrontRenderer({
                         slide2Title={props.slide2Title as string | undefined}
                         slide2Subtitle={props.slide2Subtitle as string | undefined}
                         slide2ImageUrl={props.slide2ImageUrl as string | undefined}
+                        imageFit={(props.imageFit as 'cover' | 'contain') || 'cover'}
+                        imagePosition={(props.imagePosition as 'center' | 'top' | 'bottom') || 'center'}
                         accentHex={accentHex}
                         isPreview={isPreview}
                     />
@@ -112,6 +114,8 @@ export function StorefrontRenderer({
                         subtitle={props.subtitle as string | undefined}
                         ctaText={props.ctaText as string | undefined}
                         imageUrl={props.imageUrl as string | undefined}
+                        imageFit={(props.imageFit as 'cover' | 'contain') || 'cover'}
+                        imagePosition={(props.imagePosition as 'center' | 'top' | 'bottom') || 'center'}
                         accentHex={accentHex}
                         isPreview={isPreview}
                     />
