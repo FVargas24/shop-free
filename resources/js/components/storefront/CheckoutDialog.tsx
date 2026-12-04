@@ -51,13 +51,18 @@ export function CheckoutDialog({
         celular: '',
         departamento: 'Santa Cruz',
         pais: 'Bolivia',
-        items: [] as { id: number; cantidad: number }[],
+        items: [] as { id: number; cantidad: number; talla: string | null; color: string | null }[],
     });
 
     useEffect(() => {
         setData(
             'items',
-            cart.map((item) => ({ id: item.id, cantidad: item.cantidad })),
+            cart.map((item) => ({
+                id: item.id,
+                cantidad: item.cantidad,
+                talla: item.selectedTalla ?? null,
+                color: item.selectedColor?.nombre ?? null,
+            })),
         );
     }, [cart]);
 
@@ -157,6 +162,11 @@ export function CheckoutDialog({
                     </DialogHeader>
 
                     <div className="space-y-3 py-2">
+                        {((errors as Record<string, string>).tienda || errors.items) && (
+                            <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+                                {(errors as Record<string, string>).tienda || errors.items}
+                            </div>
+                        )}
                         <div className="grid gap-1.5">
                             <Label htmlFor="cliente" className="text-xs font-semibold flex items-center justify-between">
                                 <span>Tu Nombre Completo *</span>

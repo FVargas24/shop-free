@@ -68,7 +68,10 @@ export default function AdminEmpresas({ empresas }: AdminEmpresasProps) {
         });
     };
 
-    const totalActive = empresas.filter(e => e.activo).length;
+    const now = new Date();
+    const totalActive = empresas.filter(
+        (e) => e.activo && (!e.fecha_expiracion || new Date(e.fecha_expiracion) >= now),
+    ).length;
     const totalInactive = empresas.length - totalActive;
 
     return (

@@ -21,20 +21,13 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::post('/empresas/{empresa}/extend-trial', [\App\Http\Controllers\AdminEmpresasController::class, 'extendTrial'])->name('admin.empresas.extend');
 });
 
-Route::prefix('{empresa}')->group(function () {
+Route::prefix('{empresa}')->middleware(['tenant'])->group(function () {
     Route::get('/', function () {
         $tenant = app('tenant');
-        
-        // Verificar si la empresa está activa o expirada
-        $isExpired = false;
-        if ($tenant) {
-            $isExpired = !$tenant->activo || ($tenant->fecha_expiracion && \Carbon\Carbon::parse($tenant->fecha_expiracion)->isPast());
-        }
+        $isExpired = $tenant->isExpired();
 
-        $productos = $tenant ? $tenant->productos()->latest()->get() : \App\Models\Producto::all();
-        $storefrontConfig = $tenant
-            ? app(\App\Services\PersonalizacionService::class)->resolveConfig($tenant)
-            : null;
+        $productos = $tenant->productos()->latest()->get();
+        $storefrontConfig = app(\App\Services\PersonalizacionService::class)->resolveConfig($tenant);
 
         return Inertia::render('welcome', [
             'productos' => $productos,
@@ -46,8 +39,9 @@ Route::prefix('{empresa}')->group(function () {
 
     Route::post('/pedidos', [PedidoController::class, 'store'])->name('pedidos.store');
 
-    Route::middleware(['auth'])->group(function () {
+    Route::middleware(['auth', 'tenant.owner'])->group(function () {
         Route::get('dashboard', [PedidoController::class, 'index'])->name('dashboard');
+        Route::patch('pedidos/{pedido}/estado', [PedidoController::class, 'updateEstado'])->name('pedidos.estado.update');
 
         Route::get('productos', [ProductoController::class, 'index'])->name('productos.index');
         Route::post('productos', [ProductoController::class, 'store'])->name('productos.store');

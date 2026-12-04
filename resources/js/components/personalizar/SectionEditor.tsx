@@ -70,7 +70,11 @@ export function SectionEditor({
     };
 
     const resetToBase = () => {
-        onChange(createDefaultStorefrontConfig(nombreEmpresa, descripcion));
+        const base = createDefaultStorefrontConfig(nombreEmpresa, descripcion);
+        onChange({
+            ...base,
+            social: config.social,
+        });
     };
 
     const renderBannerModeControl = (section: StorefrontSection) => {

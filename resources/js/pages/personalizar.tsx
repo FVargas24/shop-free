@@ -14,6 +14,7 @@ import {
     Type,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 import { BackgroundPattern } from '@/components/catalog/background-pattern';
 import { ImageUploadField } from '@/components/personalizar/ImageUploadField';
@@ -40,14 +41,12 @@ interface Props {
 }
 
 interface PersonalizarFormData {
-    nombre_empresa: string;
     celular: string;
     descripcion: string;
     tema_color: string;
     fondo_estilo: string;
     tipografia: string;
     layout_vista: string;
-    banner_url: string;
     logo_url: string;
     storefront_config: StorefrontConfig;
     [key: string]: any;
@@ -131,22 +130,27 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
             ? storefrontConfig
             : createDefaultStorefrontConfig(empresa.nombre_empresa, empresa.descripcion);
 
-    const { data, setData, patch, processing, recentlySuccessful } = useForm<PersonalizarFormData>({
-        nombre_empresa: empresa.nombre_empresa || '',
+    const { data, setData, patch, processing, recentlySuccessful, errors } = useForm<PersonalizarFormData>({
         celular: empresa.celular || '',
         descripcion: empresa.descripcion || '',
         tema_color: empresa.tema_color || 'crimson',
         fondo_estilo: empresa.fondo_estilo || 'clean',
         tipografia: empresa.tipografia || 'inter',
         layout_vista: empresa.layout_vista || 'grid',
-        banner_url: empresa.banner_url || '',
         logo_url: empresa.logo_url || '',
         storefront_config: initialConfig,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        patch(route('personalizar.update', { empresa: slug }));
+        patch(route('personalizar.update', { empresa: slug }), {
+            preserveScroll: true,
+            onSuccess: () => toast.success('Diseño actualizado correctamente'),
+            onError: (errs) => {
+                const firstKey = Object.keys(errs)[0];
+                toast.error(errs[firstKey] || 'Revisa los campos con error antes de guardar.');
+            },
+        });
     };
 
     const currentTheme = COLOR_THEMES[data.tema_color] || COLOR_THEMES.crimson;
@@ -155,14 +159,12 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
 
     const previewEmpresa: Empresa = {
         ...empresa,
-        nombre_empresa: data.nombre_empresa,
         celular: data.celular,
         descripcion: data.descripcion,
         tema_color: data.tema_color,
         fondo_estilo: data.fondo_estilo,
         tipografia: data.tipografia,
         layout_vista: data.layout_vista,
-        banner_url: data.banner_url,
         logo_url: data.logo_url,
         storefront_config: data.storefront_config,
     };
@@ -229,7 +231,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                             <SectionEditor
                                 config={data.storefront_config}
                                 empresaSlug={slug}
-                                nombreEmpresa={data.nombre_empresa}
+                                nombreEmpresa={empresa.nombre_empresa}
                                 descripcion={data.descripcion}
                                 onChange={(next) => setData('storefront_config', next)}
                             />
@@ -376,7 +378,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                         </Label>
                                         <Input
                                             id="nombre_empresa"
-                                            value={data.nombre_empresa}
+                                            value={empresa.nombre_empresa}
                                             disabled
                                             readOnly
                                             className="h-9 bg-muted/60 text-muted-foreground text-xs font-bold uppercase"
@@ -393,6 +395,9 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                             placeholder="Ej: 71234567"
                                             className="h-9 text-xs"
                                         />
+                                        {errors.celular && (
+                                            <p className="text-[11px] text-destructive">{errors.celular}</p>
+                                        )}
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="descripcion" className="text-xs font-semibold">
@@ -405,6 +410,9 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                             placeholder="Ej: Envíos a todo el país"
                                             className="h-9 text-xs"
                                         />
+                                        {errors.descripcion && (
+                                            <p className="text-[11px] text-destructive">{errors.descripcion}</p>
+                                        )}
                                     </div>
                                     <ImageUploadField
                                         label="Logo de la Tienda (opcional)"

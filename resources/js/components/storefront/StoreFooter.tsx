@@ -1,11 +1,12 @@
 import { ArrowUp, Facebook, Instagram, MessageCircle, Music2, Package } from 'lucide-react';
 
-import { type Empresa, type StorefrontSocial } from '@/components/storefront/types';
+import { type Empresa, type StorefrontSectionType, type StorefrontSocial } from '@/components/storefront/types';
 
 interface StoreFooterProps {
     empresa: Empresa;
     social?: StorefrontSocial;
     accentHex: string;
+    visibleSections?: Set<StorefrontSectionType>;
     isPreview?: boolean;
 }
 
@@ -13,8 +14,11 @@ export function StoreFooter({
     empresa,
     social,
     accentHex,
+    visibleSections,
     isPreview = false,
 }: StoreFooterProps) {
+    const hasSection = (type: StorefrontSectionType) =>
+        !visibleSections || visibleSections.has(type);
     const scrollToTop = () => {
         if (isPreview) return;
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -94,32 +98,40 @@ export function StoreFooter({
                     </div>
 
                     {/* Columnas de navegación */}
-                    <div className="space-y-2.5 text-xs">
-                        <h4 className="font-bold text-foreground">Tienda</h4>
-                        <ul className="space-y-2 text-muted-foreground">
-                            <li>
-                                <a href="#benefits" className="hover:text-foreground transition-colors">
-                                    Nosotros
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#promo" className="hover:text-foreground transition-colors">
-                                    Colección
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    {(hasSection('benefits_bar') || hasSection('promo_banner')) && (
+                        <div className="space-y-2.5 text-xs">
+                            <h4 className="font-bold text-foreground">Tienda</h4>
+                            <ul className="space-y-2 text-muted-foreground">
+                                {hasSection('benefits_bar') && (
+                                    <li>
+                                        <a href="#benefits" className="hover:text-foreground transition-colors">
+                                            Nosotros
+                                        </a>
+                                    </li>
+                                )}
+                                {hasSection('promo_banner') && (
+                                    <li>
+                                        <a href="#promo" className="hover:text-foreground transition-colors">
+                                            Colección
+                                        </a>
+                                    </li>
+                                )}
+                            </ul>
+                        </div>
+                    )}
 
-                    <div className="space-y-2.5 text-xs">
-                        <h4 className="font-bold text-foreground">Productos</h4>
-                        <ul className="space-y-2 text-muted-foreground">
-                            <li>
-                                <a href="#catalog" className="hover:text-foreground transition-colors">
-                                    Catálogo Completo
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    {hasSection('product_catalog') && (
+                        <div className="space-y-2.5 text-xs">
+                            <h4 className="font-bold text-foreground">Productos</h4>
+                            <ul className="space-y-2 text-muted-foreground">
+                                <li>
+                                    <a href="#catalog" className="hover:text-foreground transition-colors">
+                                        Catálogo Completo
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    )}
 
                     <div className="space-y-2.5 text-xs">
                         <h4 className="font-bold text-foreground">Contacto</h4>

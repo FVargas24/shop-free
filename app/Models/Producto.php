@@ -28,7 +28,7 @@ class Producto extends Model
     public function pedidos()
     {
         return $this->belongsToMany(Pedido::class, 'pedido_productos')
-                    ->withPivot('cantidad')
-                    ->withTimestamps();
+            ->withPivot(['cantidad', 'talla', 'color', 'precio_unitario'])
+            ->withTimestamps();
     }
 }

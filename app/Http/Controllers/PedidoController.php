@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Pedidos\CrearPedidoAction;
+use App\Http\Requests\Storefront\StorePedidoRequest;
 use App\Models\Pedido;
-use App\Models\Producto;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class PedidoController extends Controller
 {
-    /**
-     * Display a listing of the orders for the authenticated user's company.
-     */
+    public function __construct(
+        protected CrearPedidoAction $crearPedido
+    ) {}
+
     public function index(Request $request)
     {
         $pedidos = $request->user()->empresa->pedidos()
@@ -21,64 +23,29 @@ class PedidoController extends Controller
             ->get();
 
         return Inertia::render('dashboard', [
-            'pedidos' => $pedidos
+            'pedidos' => $pedidos,
         ]);
     }
 
-    /**
-     * Store a newly created order (Public Checkout).
-     */
-    public function store(Request $request)
+    public function store(StorePedidoRequest $request)
     {
-        $request->validate([
-            'cliente' => 'required|string|max:255',
-            'celular' => 'required|string|max:20',
-            'departamento' => 'required|string|max:100',
-            'pais' => 'required|string|max:100',
-            'items' => 'required|array|min:1',
-            'items.*.id' => 'required|exists:productos,id',
-            'items.*.cantidad' => 'required|integer|min:1',
-        ]);
-
-        // Group items by company to create separate orders if necessary
-        $itemsByEmpresa = [];
-        foreach ($request->items as $item) {
-            $producto = Producto::find($item['id']);
-            $itemsByEmpresa[$producto->empresa_id][] = [
-                'producto' => $producto,
-                'cantidad' => $item['cantidad']
-            ];
-        }
-
-        DB::beginTransaction();
-        try {
-            foreach ($itemsByEmpresa as $empresa_id => $group) {
-                $total = 0;
-                foreach ($group as $entry) {
-                    $total += $entry['producto']->precio * $entry['cantidad'];
-                }
-
-                $pedido = Pedido::create([
-                    'empresa_id' => $empresa_id,
-                    'cliente' => $request->cliente,
-                    'celular' => $request->celular,
-                    'departamento' => $request->departamento,
-                    'pais' => $request->pais,
-                    'total' => $total,
-                ]);
-
-                foreach ($group as $entry) {
-                    $pedido->productos()->attach($entry['producto']->id, [
-                        'cantidad' => $entry['cantidad']
-                    ]);
-                }
-            }
-            DB::commit();
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->withErrors(['error' => 'No se pudo procesar el pedido.']);
-        }
+        $this->crearPedido->execute(app('tenant'), $request->validated());
 
         return back()->with('success', 'Pedido realizado con éxito.');
+    }
+
+    public function updateEstado(Request $request, string $empresa, Pedido $pedido)
+    {
+        if ($pedido->empresa_id !== app('tenant')?->id) {
+            abort(403, 'No tienes permisos para actualizar este pedido.');
+        }
+
+        $validated = $request->validate([
+            'estado' => ['required', 'string', Rule::in(Pedido::ESTADOS)],
+        ]);
+
+        $pedido->update(['estado' => $validated['estado']]);
+
+        return back()->with('success', 'Estado del pedido actualizado.');
     }
 }

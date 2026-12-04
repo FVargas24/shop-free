@@ -9,6 +9,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
@@ -16,6 +17,22 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
+    private const RESERVED_SLUGS = [
+        'admin',
+        'login',
+        'register',
+        'logout',
+        'password',
+        'forgot-password',
+        'reset-password',
+        'verify-email',
+        'confirm-password',
+        'settings',
+        'api',
+        'storage',
+        'up',
+    ];
+
     /**
      * Show the registration page.
      */
@@ -48,24 +65,33 @@ class RegisteredUserController extends Controller
             'celular.required' => 'El número de WhatsApp es obligatorio.',
         ]);
 
-        // Verificar además si el slug resultante ya existe
+        if ($slug === '' || in_array($slug, self::RESERVED_SLUGS, true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'nombre_empresa' => 'Ese nombre está reservado por el sistema. Por favor elige otro nombre para tu tienda.',
+            ]);
+        }
+
         if (Empresa::where('slug', $slug)->exists()) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'nombre_empresa' => 'El nombre de esta tienda ya está en uso. Por favor elige otro nombre para tu negocio.',
             ]);
         }
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        [$user, $empresa] = DB::transaction(function () use ($request) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+            ]);
 
-        $empresa = $user->empresa()->create([
-            'nombre_empresa' => $request->nombre_empresa,
-            'celular' => $request->celular,
-            'tipo' => $request->tipo,
-        ]);
+            $empresa = $user->empresa()->create([
+                'nombre_empresa' => $request->nombre_empresa,
+                'celular' => $request->celular,
+                'tipo' => $request->tipo,
+            ]);
+
+            return [$user, $empresa];
+        });
 
         event(new Registered($user));
 
@@ -96,6 +122,14 @@ class RegisteredUserController extends Controller
 
         if ($type === 'empresa') {
             $slug = \Illuminate\Support\Str::slug($value);
+
+            if ($slug === '' || in_array($slug, self::RESERVED_SLUGS, true)) {
+                return response()->json([
+                    'available' => false,
+                    'message' => 'Ese nombre está reservado por el sistema. Elige otro.',
+                ]);
+            }
+
             $exists = Empresa::where('nombre_empresa', $value)
                 ->orWhere('slug', $slug)
                 ->exists();

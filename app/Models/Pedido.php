@@ -9,21 +9,22 @@ class Pedido extends Model
 {
     use BelongsToTenant;
 
-    //
+    public const ESTADOS = ['pendiente', 'confirmado', 'entregado', 'cancelado'];
+
     protected $fillable = [
         'empresa_id',
         'cliente',
         'celular',
         'departamento',
         'pais',
-        'total'
+        'total',
+        'estado',
     ];
-
 
     public function productos()
     {
         return $this->belongsToMany(Producto::class, 'pedido_productos')
-                    ->withPivot('cantidad')
-                    ->withTimestamps();
+            ->withPivot(['cantidad', 'talla', 'color', 'precio_unitario'])
+            ->withTimestamps();
     }
 }

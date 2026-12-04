@@ -65,6 +65,8 @@ export function StorefrontRenderer({
         (s) => s.type !== 'announcement_bar' && s.visible,
     );
 
+    const visibleSectionTypes = new Set(bodySections.map((s) => s.type));
+
     const renderSection = (section: StorefrontSection) => {
         const props = section.props || {};
 
@@ -176,6 +178,7 @@ export function StorefrontRenderer({
                 searchQuery={searchQuery}
                 onSearchChange={onSearchChange}
                 onOpenCart={onOpenCart}
+                visibleSections={visibleSectionTypes}
                 isPreview={isPreview}
             />
 
@@ -185,6 +188,7 @@ export function StorefrontRenderer({
                 empresa={empresa}
                 social={resolvedConfig.social}
                 accentHex={accentHex}
+                visibleSections={visibleSectionTypes}
                 isPreview={isPreview}
             />
         </div>

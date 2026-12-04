@@ -19,7 +19,7 @@ class ProductoController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'nombre' => 'required|string|max:255',
             'precio' => 'required|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
@@ -35,7 +35,7 @@ class ProductoController extends Controller
             'imagen.max' => 'La imagen no debe pesar más de 2 MB.',
         ]);
 
-        $data = $request->all();
+        unset($data['imagen']);
 
         if ($request->hasFile('imagen')) {
             $path = $request->file('imagen')->store('productos', 'public');
@@ -58,7 +58,7 @@ class ProductoController extends Controller
     {
         Gate::authorize('update', $producto);
 
-        $request->validate([
+        $data = $request->validate([
             'nombre' => 'required|string|max:255',
             'precio' => 'required|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
@@ -74,7 +74,7 @@ class ProductoController extends Controller
             'imagen.max' => 'La imagen no debe pesar más de 2 MB.',
         ]);
 
-        $data = $request->except(['imagen']);
+        unset($data['imagen']);
 
         if ($request->hasFile('imagen')) {
             $path = $request->file('imagen')->store('productos', 'public');

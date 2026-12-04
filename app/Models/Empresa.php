@@ -26,8 +26,14 @@ class Empresa extends Model
 
     protected $casts = [
         'activo' => 'boolean',
+        'fecha_expiracion' => 'datetime',
         'storefront_config' => 'array',
     ];
+
+    public function isExpired(): bool
+    {
+        return !$this->activo || ($this->fecha_expiracion !== null && $this->fecha_expiracion->isPast());
+    }
 
     protected static function boot()
     {

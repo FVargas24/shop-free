@@ -16,14 +16,12 @@ class UpdatePersonalizacionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nombre_empresa' => ['required', 'string', 'max:255'],
             'celular' => ['nullable', 'string', 'max:30'],
             'descripcion' => ['nullable', 'string', 'max:500'],
             'tema_color' => ['required', 'string', 'in:crimson,emerald,indigo,rose,amber,violet,slate'],
             'fondo_estilo' => ['required', 'string', 'in:clean,aurora,dots,grid,cross-grid,retro-grid,particles,mesh,beams,wave'],
             'tipografia' => ['required', 'string', 'in:inter,outfit,poppins,dmsans,playfair,cinzel,jakarta'],
             'layout_vista' => ['required', 'string', 'in:grid,list'],
-            'banner_url' => ['nullable', 'string', 'max:1000'],
             'logo_url' => ['nullable', 'string', 'max:1000'],
             'storefront_config' => ['nullable', 'array'],
             'storefront_config.preset' => ['nullable', 'string', 'in:base,minimal,boutique'],

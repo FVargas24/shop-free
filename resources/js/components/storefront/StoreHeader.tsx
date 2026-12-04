@@ -2,7 +2,7 @@ import { Package, Search, ShoppingCart, X } from 'lucide-react';
 import { useState } from 'react';
 
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
-import { type Empresa } from '@/components/storefront/types';
+import { type Empresa, type StorefrontSectionType } from '@/components/storefront/types';
 import { Input } from '@/components/ui/input';
 
 interface StoreHeaderProps {
@@ -13,6 +13,7 @@ interface StoreHeaderProps {
     searchQuery: string;
     onSearchChange: (value: string) => void;
     onOpenCart: () => void;
+    visibleSections?: Set<StorefrontSectionType>;
     isPreview?: boolean;
 }
 
@@ -24,17 +25,21 @@ export function StoreHeader({
     searchQuery,
     onSearchChange,
     onOpenCart,
+    visibleSections,
     isPreview = false,
 }: StoreHeaderProps) {
     const [searchOpen, setSearchOpen] = useState(false);
 
+    const hasSection = (type: StorefrontSectionType) =>
+        !visibleSections || visibleSections.has(type);
+
     const navItems = [
-        { label: 'Inicio', href: '#top' },
-        { label: 'Nosotros', href: '#benefits' },
-        { label: 'Colección', href: '#promo' },
-        { label: 'Catálogo', href: '#catalog' },
-        { label: 'Contacto', href: '#footer' },
-    ];
+        { label: 'Inicio', href: '#top', show: true },
+        { label: 'Nosotros', href: '#benefits', show: hasSection('benefits_bar') },
+        { label: 'Colección', href: '#promo', show: hasSection('promo_banner') },
+        { label: 'Catálogo', href: '#catalog', show: hasSection('product_catalog') },
+        { label: 'Contacto', href: '#footer', show: true },
+    ].filter((item) => item.show);
 
     const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
         if (isPreview) {

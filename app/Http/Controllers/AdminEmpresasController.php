@@ -14,7 +14,7 @@ class AdminEmpresasController extends Controller
             abort(403, 'Acceso restringido a Administradores.');
         }
 
-        $empresas = Empresa::with(['user', 'productos'])
+        $empresas = Empresa::with(['user'])
             ->withCount(['productos', 'pedidos'])
             ->latest()
             ->get();
@@ -42,12 +42,16 @@ class AdminEmpresasController extends Controller
             abort(403, 'Acceso restringido a Administradores.');
         }
 
-        $days = (int) $request->input('dias', 30);
-        $baseDate = $empresa->fecha_expiracion && $empresa->fecha_expiracion > now()
+        $validated = $request->validate([
+            'dias' => ['nullable', 'integer', 'min:1', 'max:365'],
+        ]);
+
+        $days = (int) ($validated['dias'] ?? 30);
+        $baseDate = $empresa->fecha_expiracion && $empresa->fecha_expiracion->isFuture()
             ? $empresa->fecha_expiracion
             : now();
 
-        $empresa->fecha_expiracion = \Carbon\Carbon::parse($baseDate)->addDays($days);
+        $empresa->fecha_expiracion = $baseDate->copy()->addDays($days);
         $empresa->activo = true;
         $empresa->save();
 

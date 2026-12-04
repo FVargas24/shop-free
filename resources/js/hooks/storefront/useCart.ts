@@ -39,7 +39,20 @@ export function useCart(empresaSlug?: string) {
         color?: ColorVariant,
         qty = 1,
     ) => {
+        if (producto.stock !== null && producto.stock <= 0) {
+            toast.error('Producto sin stock disponible');
+            return;
+        }
+
         const cartKey = `${producto.id}_${talla || 'notalla'}_${color?.nombre || 'nocolor'}`;
+        const totalInCartForProduct = cart
+            .filter((item) => item.id === producto.id)
+            .reduce((acc, item) => acc + item.cantidad, 0);
+
+        if (producto.stock !== null && totalInCartForProduct + qty > producto.stock) {
+            toast.error(`Solo quedan ${producto.stock} unidades disponibles de ${producto.nombre}.`);
+            return;
+        }
 
         setCart((prev) => {
             const existing = prev.find((item) => item.cartKey === cartKey);
