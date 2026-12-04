@@ -1,8 +1,8 @@
-import { MessageCircle, Package, Search, ShoppingCart, X } from 'lucide-react';
+import { Package, Search, ShoppingCart, X } from 'lucide-react';
+import { useState } from 'react';
 
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
 import { type Empresa } from '@/components/storefront/types';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 interface StoreHeaderProps {
@@ -26,101 +26,125 @@ export function StoreHeader({
     onOpenCart,
     isPreview = false,
 }: StoreHeaderProps) {
+    const [searchOpen, setSearchOpen] = useState(false);
+
+    const navItems = [
+        { label: 'Inicio', href: '#top' },
+        { label: 'Nosotros', href: '#benefits' },
+        { label: 'Colección', href: '#promo' },
+        { label: 'Catálogo', href: '#catalog' },
+        { label: 'Contacto', href: '#footer' },
+    ];
+
+    const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+        if (isPreview) {
+            e.preventDefault();
+            return;
+        }
+        if (href === '#top') {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
     return (
         <header
-            className={`sticky top-0 z-30 w-full transition-all duration-200 border-b ${
-                scrolled
-                    ? 'bg-background/95 backdrop-blur-md border-border shadow-xs py-2.5'
-                    : 'bg-background/90 backdrop-blur-sm border-border/60 py-3.5'
+            className={`sticky top-0 z-30 w-full bg-white dark:bg-zinc-950 transition-shadow duration-200 border-b border-zinc-100 dark:border-zinc-900 ${
+                scrolled ? 'shadow-xs' : ''
             }`}
         >
-            <div className="max-w-6xl px-4 md:px-6 mx-auto flex items-center justify-between gap-4">
-                {/* Marca / Logo */}
-                <div className="flex items-center gap-3 min-w-0">
+            <div className="max-w-7xl px-4 md:px-8 mx-auto h-16 flex items-center justify-between gap-4">
+                {/* Logo cuadrado a la izquierda */}
+                <a
+                    href="#top"
+                    onClick={(e) => handleNavClick(e, '#top')}
+                    className="flex items-center gap-2.5 shrink-0"
+                >
                     {empresa.logo_url ? (
                         <img
                             src={empresa.logo_url}
                             alt={empresa.nombre_empresa}
-                            className="h-9 w-9 rounded-full object-cover border border-border shrink-0"
+                            className="h-9 w-9 rounded-lg object-cover border border-border"
                         />
                     ) : (
                         <div
-                            className="h-9 w-9 rounded-xl flex items-center justify-center text-white shrink-0 font-black text-sm tracking-tight"
+                            className="h-9 w-9 rounded-lg flex items-center justify-center text-white font-black text-xs tracking-tight leading-none"
                             style={{ backgroundColor: accentHex }}
                         >
                             {empresa.nombre_empresa?.slice(0, 2).toUpperCase() || <Package className="h-4 w-4" />}
                         </div>
                     )}
-                    <div className="min-w-0">
-                        <h1 className="font-bold text-base sm:text-lg tracking-tight leading-none text-foreground truncate">
-                            {empresa.nombre_empresa || 'Mi Tienda'}
-                        </h1>
-                        {empresa.descripcion && (
-                            <p className="text-[11px] text-muted-foreground mt-0.5 truncate max-w-[180px] sm:max-w-xs">
-                                {empresa.descripcion}
-                            </p>
-                        )}
-                    </div>
-                </div>
+                    <span className="font-bold text-sm tracking-tight text-foreground hidden sm:inline">
+                        {empresa.nombre_empresa || 'Mi Tienda'}
+                    </span>
+                </a>
 
-                {/* Buscador integrado (Desktop) */}
-                {!isPreview && (
-                    <div className="hidden md:flex relative flex-1 max-w-sm">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                        <Input
-                            value={searchQuery}
-                            onChange={(e) => onSearchChange(e.target.value)}
-                            placeholder="¿Qué estás buscando?"
-                            className="pl-8 pr-8 h-9 rounded-full bg-muted/50 border-border/70 text-xs focus-visible:bg-background"
-                        />
-                        {searchQuery && (
+                {/* Navegación centrada */}
+                <nav className="hidden lg:flex items-center gap-7">
+                    {navItems.map((item) => (
+                        <a
+                            key={item.href}
+                            href={item.href}
+                            onClick={(e) => handleNavClick(e, item.href)}
+                            className="text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-foreground transition-colors"
+                        >
+                            {item.label}
+                        </a>
+                    ))}
+                </nav>
+
+                {/* Acciones a la derecha: Lupa + Tema + Carrito */}
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                    {searchOpen && !isPreview ? (
+                        <div className="relative flex items-center w-44 sm:w-56">
+                            <Search className="absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                            <Input
+                                value={searchQuery}
+                                onChange={(e) => onSearchChange(e.target.value)}
+                                placeholder="Buscar..."
+                                className="h-8 pl-8 pr-7 text-xs rounded-full bg-zinc-100 dark:bg-zinc-900 border-0"
+                                autoFocus
+                            />
                             <button
                                 type="button"
-                                onClick={() => onSearchChange('')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                                onClick={() => {
+                                    onSearchChange('');
+                                    setSearchOpen(false);
+                                }}
+                                className="absolute right-2 text-muted-foreground hover:text-foreground"
                             >
                                 <X className="h-3.5 w-3.5" />
                             </button>
-                        )}
-                    </div>
-                )}
-
-                {/* Acciones */}
-                <div className="flex items-center gap-2 shrink-0">
-                    {!isPreview && <AppearanceToggleDropdown />}
-
-                    {empresa.celular && (
-                        <a
-                            href={`https://wa.me/${empresa.celular.replace(/\D/g, '')}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => {
-                                if (isPreview) e.preventDefault();
-                            }}
-                            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-border hover:bg-muted transition-colors text-foreground"
+                        </div>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => !isPreview && setSearchOpen(true)}
+                            className="p-2 rounded-full text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                            aria-label="Buscar"
                         >
-                            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-                            WhatsApp
-                        </a>
+                            <Search className="h-4 w-4" />
+                        </button>
                     )}
 
-                    <Button
+                    {!isPreview && <AppearanceToggleDropdown />}
+
+                    <button
                         type="button"
-                        variant="outline"
                         onClick={onOpenCart}
-                        className="relative h-9 px-3 gap-2 rounded-full border-border hover:border-foreground/30 transition-colors"
+                        className="relative p-2 rounded-full text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                        aria-label="Carrito"
                     >
                         <ShoppingCart className="h-4 w-4" />
-                        <span className="hidden sm:inline text-xs font-semibold">Carrito</span>
                         {cartCount > 0 && (
                             <span
-                                className="h-5 min-w-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center"
+                                className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
                                 style={{ backgroundColor: accentHex }}
                             >
                                 {cartCount}
                             </span>
                         )}
-                    </Button>
+                    </button>
                 </div>
             </div>
         </header>

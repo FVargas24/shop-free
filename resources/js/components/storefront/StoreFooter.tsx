@@ -1,29 +1,130 @@
+import { ArrowUp, MessageCircle, Package } from 'lucide-react';
+
+import { type Empresa } from '@/components/storefront/types';
+
 interface StoreFooterProps {
-    nombreEmpresa?: string;
+    empresa: Empresa;
+    accentHex: string;
+    isPreview?: boolean;
 }
 
-export function StoreFooter({ nombreEmpresa }: StoreFooterProps) {
+export function StoreFooter({ empresa, accentHex, isPreview = false }: StoreFooterProps) {
+    const scrollToTop = () => {
+        if (isPreview) return;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     return (
-        <footer className="mt-14 pt-8 pb-12 border-t border-border/60 text-center space-y-2.5 px-4">
-            <div className="flex items-center justify-center gap-2">
-                <img src="/logo.svg" alt="MiraCode Logo" className="h-5 w-5 object-contain" />
-                <span className="font-bold text-xs tracking-tight text-foreground">MiraCode</span>
+        <footer
+            id="footer"
+            className="relative w-full bg-zinc-50 dark:bg-zinc-950 border-t border-border/60 pt-12 pb-10 px-4 md:px-8"
+        >
+            <div className="max-w-7xl mx-auto space-y-10">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+                    {/* Columna izquierda: Logo y contacto (estilo Imagen 5) */}
+                    <div className="md:col-span-2 space-y-3">
+                        {empresa.logo_url ? (
+                            <img
+                                src={empresa.logo_url}
+                                alt={empresa.nombre_empresa}
+                                className="h-10 w-10 rounded-lg object-cover border border-border"
+                            />
+                        ) : (
+                            <div
+                                className="h-10 w-10 rounded-lg flex items-center justify-center text-white font-black text-xs"
+                                style={{ backgroundColor: accentHex }}
+                            >
+                                {empresa.nombre_empresa?.slice(0, 2).toUpperCase() || <Package className="h-4 w-4" />}
+                            </div>
+                        )}
+
+                        <p className="text-xs text-muted-foreground">Atención al cliente</p>
+                        <p className="text-base font-bold text-foreground">
+                            {empresa.celular ? `WhatsApp: ${empresa.celular}` : empresa.nombre_empresa}
+                        </p>
+                    </div>
+
+                    {/* Columnas de navegación */}
+                    <div className="space-y-2.5 text-xs">
+                        <h4 className="font-bold text-foreground">Tienda</h4>
+                        <ul className="space-y-2 text-muted-foreground">
+                            <li>
+                                <a href="#benefits" className="hover:text-foreground transition-colors">
+                                    Nosotros
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#promo" className="hover:text-foreground transition-colors">
+                                    Colección
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div className="space-y-2.5 text-xs">
+                        <h4 className="font-bold text-foreground">Productos</h4>
+                        <ul className="space-y-2 text-muted-foreground">
+                            <li>
+                                <a href="#catalog" className="hover:text-foreground transition-colors">
+                                    Catálogo Completo
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div className="space-y-2.5 text-xs">
+                        <h4 className="font-bold text-foreground">Contacto</h4>
+                        <ul className="space-y-2 text-muted-foreground">
+                            {empresa.celular && (
+                                <li>
+                                    <a
+                                        href={`https://wa.me/${empresa.celular.replace(/\D/g, '')}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        onClick={(e) => {
+                                            if (isPreview) e.preventDefault();
+                                        }}
+                                        className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                                    >
+                                        <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                                        Escribir por WhatsApp
+                                    </a>
+                                </li>
+                            )}
+                        </ul>
+                    </div>
+                </div>
+
+                <div className="pt-6 border-t border-border/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] text-muted-foreground">
+                    <div className="space-y-1">
+                        <p>
+                            © {new Date().getFullYear()} {empresa.nombre_empresa || 'Tienda'}. Todos los derechos reservados.
+                        </p>
+                        <p>
+                            Creado con{' '}
+                            <a
+                                href="https://miracode.org"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-semibold text-foreground hover:underline"
+                            >
+                                MiraCode
+                            </a>
+                        </p>
+                    </div>
+
+                    {/* Botón cuadrado volver arriba (estilo Imagen 5) */}
+                    <button
+                        type="button"
+                        onClick={scrollToTop}
+                        className="h-9 w-9 rounded-md border border-border bg-white dark:bg-zinc-900 flex items-center justify-center hover:bg-muted transition-colors"
+                        style={{ color: accentHex }}
+                        aria-label="Volver arriba"
+                    >
+                        <ArrowUp className="h-4 w-4" />
+                    </button>
+                </div>
             </div>
-            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
-                <span>Creado con</span>
-                <a
-                    href="https://miracode.org"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-foreground hover:underline underline-offset-4"
-                >
-                    MiraCode
-                </a>
-                <span>• Plataforma de Comercio Digital</span>
-            </p>
-            <p className="text-[11px] text-muted-foreground/70">
-                © {new Date().getFullYear()} {nombreEmpresa || 'Tienda'}. Todos los derechos reservados.
-            </p>
         </footer>
     );
 }

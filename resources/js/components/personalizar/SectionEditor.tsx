@@ -20,10 +20,10 @@ interface SectionEditorProps {
 
 const SECTION_LABELS: Record<StorefrontSectionType, string> = {
     announcement_bar: 'Barra de Anuncios Superior',
-    hero_banner: 'Banner Principal (Hero)',
-    benefits_bar: 'Barra de Beneficios',
+    hero_banner: 'Banner Principal (Full-Width)',
+    benefits_bar: 'Slogan y 4 Métricas',
+    promo_banner: 'Banner de Colección',
     product_catalog: 'Catálogo de Productos',
-    promo_banner: 'Banner Promocional',
 };
 
 export function SectionEditor({
@@ -95,7 +95,6 @@ export function SectionEditor({
                             key={section.id}
                             className="rounded-xl border border-border bg-background overflow-hidden"
                         >
-                            {/* Header del bloque */}
                             <div className="flex items-center justify-between gap-2 p-2.5">
                                 <button
                                     type="button"
@@ -150,7 +149,6 @@ export function SectionEditor({
                                 </div>
                             </div>
 
-                            {/* Campos editables según tipo */}
                             {isExpanded && (
                                 <div className="p-3 pt-2 border-t border-border/60 bg-muted/20 space-y-2.5">
                                     {section.type === 'announcement_bar' && (
@@ -164,7 +162,7 @@ export function SectionEditor({
                                                 />
                                             </div>
                                             <div className="grid gap-1">
-                                                <Label className="text-[11px]">Texto del enlace (opcional)</Label>
+                                                <Label className="text-[11px]">Texto del enlace</Label>
                                                 <Input
                                                     value={(props.ctaText as string) || ''}
                                                     onChange={(e) => updateProp(section.id, 'ctaText', e.target.value)}
@@ -185,7 +183,107 @@ export function SectionEditor({
                                                 />
                                             </div>
                                             <div className="grid gap-1">
-                                                <Label className="text-[11px]">Título principal</Label>
+                                                <Label className="text-[11px]">Título Slide 1</Label>
+                                                <Input
+                                                    value={(props.title as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'title', e.target.value)}
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Subtítulo Slide 1</Label>
+                                                <Input
+                                                    value={(props.subtitle as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'subtitle', e.target.value)}
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">URL Imagen Slide 1 (opcional)</Label>
+                                                <Input
+                                                    value={(props.imageUrl as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'imageUrl', e.target.value)}
+                                                    placeholder="https://..."
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Texto del botón</Label>
+                                                <Input
+                                                    value={(props.ctaText as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'ctaText', e.target.value)}
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1 pt-1 border-t border-border/40">
+                                                <Label className="text-[11px]">Título Slide 2 (opcional)</Label>
+                                                <Input
+                                                    value={(props.slide2Title as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'slide2Title', e.target.value)}
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">URL Imagen Slide 2 (opcional)</Label>
+                                                <Input
+                                                    value={(props.slide2ImageUrl as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'slide2ImageUrl', e.target.value)}
+                                                    placeholder="https://..."
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                        </>
+                                    )}
+
+                                    {section.type === 'benefits_bar' && (
+                                        <>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Título central</Label>
+                                                <Input
+                                                    value={(props.heading as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'heading', e.target.value)}
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            {[1, 2, 3, 4].map((num) => (
+                                                <div key={num} className="grid grid-cols-2 gap-2">
+                                                    <div className="grid gap-1">
+                                                        <Label className="text-[11px]">Etiqueta {num}</Label>
+                                                        <Input
+                                                            value={(props[`item${num}Label`] as string) || ''}
+                                                            onChange={(e) =>
+                                                                updateProp(section.id, `item${num}Label`, e.target.value)
+                                                            }
+                                                            className="h-8 text-xs"
+                                                        />
+                                                    </div>
+                                                    <div className="grid gap-1">
+                                                        <Label className="text-[11px]">Dato {num}</Label>
+                                                        <Input
+                                                            value={(props[`item${num}Value`] as string) || ''}
+                                                            onChange={(e) =>
+                                                                updateProp(section.id, `item${num}Value`, e.target.value)
+                                                            }
+                                                            className="h-8 text-xs"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </>
+                                    )}
+
+                                    {section.type === 'promo_banner' && (
+                                        <>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Etiqueta superior</Label>
+                                                <Input
+                                                    value={(props.eyebrow as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'eyebrow', e.target.value)}
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Título de colección</Label>
                                                 <Input
                                                     value={(props.title as string) || ''}
                                                     onChange={(e) => updateProp(section.id, 'title', e.target.value)}
@@ -209,40 +307,11 @@ export function SectionEditor({
                                                 />
                                             </div>
                                             <div className="grid gap-1">
-                                                <Label className="text-[11px]">URL de imagen lateral (opcional)</Label>
+                                                <Label className="text-[11px]">URL de imagen de fondo</Label>
                                                 <Input
                                                     value={(props.imageUrl as string) || ''}
                                                     onChange={(e) => updateProp(section.id, 'imageUrl', e.target.value)}
                                                     placeholder="https://..."
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                        </>
-                                    )}
-
-                                    {section.type === 'benefits_bar' && (
-                                        <>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Beneficio 1</Label>
-                                                <Input
-                                                    value={(props.item1 as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'item1', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Beneficio 2</Label>
-                                                <Input
-                                                    value={(props.item2 as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'item2', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Beneficio 3</Label>
-                                                <Input
-                                                    value={(props.item3 as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'item3', e.target.value)}
                                                     className="h-8 text-xs"
                                                 />
                                             </div>
@@ -276,7 +345,7 @@ export function SectionEditor({
                                                             type="button"
                                                             onClick={() => updateProp(section.id, 'columns', cols)}
                                                             className={`py-1.5 rounded-lg border text-xs font-semibold ${
-                                                                (Number(props.columns) || 4) === cols
+                                                                (Number(props.columns) || 3) === cols
                                                                     ? 'border-primary bg-primary/10 text-primary'
                                                                     : 'border-border bg-background'
                                                             }`}
@@ -285,35 +354,6 @@ export function SectionEditor({
                                                         </button>
                                                     ))}
                                                 </div>
-                                            </div>
-                                        </>
-                                    )}
-
-                                    {section.type === 'promo_banner' && (
-                                        <>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Título promocional</Label>
-                                                <Input
-                                                    value={(props.title as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'title', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Subtítulo</Label>
-                                                <Input
-                                                    value={(props.subtitle as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'subtitle', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Texto del botón</Label>
-                                                <Input
-                                                    value={(props.ctaText as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'ctaText', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
                                             </div>
                                         </>
                                     )}

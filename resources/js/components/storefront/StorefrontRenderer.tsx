@@ -78,6 +78,9 @@ export function StorefrontRenderer({
                         subtitle={props.subtitle as string | undefined}
                         ctaText={props.ctaText as string | undefined}
                         imageUrl={(props.imageUrl as string | undefined) || empresa.banner_url}
+                        slide2Title={props.slide2Title as string | undefined}
+                        slide2Subtitle={props.slide2Subtitle as string | undefined}
+                        slide2ImageUrl={props.slide2ImageUrl as string | undefined}
                         accentHex={accentHex}
                         isPreview={isPreview}
                     />
@@ -87,9 +90,16 @@ export function StorefrontRenderer({
                 return (
                     <BenefitsBar
                         key={section.id}
-                        item1={props.item1 as string | undefined}
-                        item2={props.item2 as string | undefined}
-                        item3={props.item3 as string | undefined}
+                        heading={props.heading as string | undefined}
+                        item1Label={(props.item1Label || props.item1) as string | undefined}
+                        item1Value={props.item1Value as string | undefined}
+                        item2Label={(props.item2Label || props.item2) as string | undefined}
+                        item2Value={props.item2Value as string | undefined}
+                        item3Label={(props.item3Label || props.item3) as string | undefined}
+                        item3Value={props.item3Value as string | undefined}
+                        item4Label={props.item4Label as string | undefined}
+                        item4Value={props.item4Value as string | undefined}
+                        accentHex={accentHex}
                     />
                 );
 
@@ -97,9 +107,11 @@ export function StorefrontRenderer({
                 return (
                     <PromoBanner
                         key={section.id}
+                        eyebrow={props.eyebrow as string | undefined}
                         title={props.title as string | undefined}
                         subtitle={props.subtitle as string | undefined}
                         ctaText={props.ctaText as string | undefined}
+                        imageUrl={props.imageUrl as string | undefined}
                         accentHex={accentHex}
                         isPreview={isPreview}
                     />
@@ -113,7 +125,7 @@ export function StorefrontRenderer({
                         productos={productos}
                         title={props.title as string | undefined}
                         subtitle={props.subtitle as string | undefined}
-                        columns={Number(props.columns) || 4}
+                        columns={Number(props.columns) || 3}
                         showSearch={props.showSearch !== false}
                         showFilters={props.showFilters !== false}
                         layout={layout}
@@ -157,9 +169,9 @@ export function StorefrontRenderer({
                 isPreview={isPreview}
             />
 
-            <main className="flex-1 space-y-8 pb-6">{bodySections.map(renderSection)}</main>
+            <main className="flex-1">{bodySections.map(renderSection)}</main>
 
-            <StoreFooter nombreEmpresa={empresa.nombre_empresa} />
+            <StoreFooter empresa={empresa} accentHex={accentHex} isPreview={isPreview} />
         </div>
     );
 }
