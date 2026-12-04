@@ -31,7 +31,7 @@ export interface StorefrontSection {
 }
 
 export interface StorefrontConfig {
-    preset: 'miniso' | 'minimal' | 'boutique';
+    preset: 'base' | 'minimal' | 'boutique';
     sections: StorefrontSection[];
 }
 
@@ -95,7 +95,7 @@ export const DEPARTAMENTOS_BOLIVIA = [
 
 export function createDefaultStorefrontConfig(nombreEmpresa = 'Mi Tienda', descripcion = ''): StorefrontConfig {
     return {
-        preset: 'miniso',
+        preset: 'base',
         sections: [
             {
                 id: 'announcement',

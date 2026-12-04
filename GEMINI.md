@@ -23,7 +23,7 @@ Este archivo es la guía de referencia obligatoria para los asistentes de IA y d
     - Si la tienda está inactiva o expirada, el storefront público debe mostrar el estado de catálogo pausado sin permitir nuevos pedidos.
     - La administración global de empresas, activación y extensión de pruebas corresponde al módulo `/admin/empresas`.
 3. **Storefront Personalizable y Plantillas:**
-    - La tienda pública debe partir de una base visual minimalista y limpia (estilo *Miniso* / *Shopify*), donde el producto es el protagonista.
+    - La tienda pública debe partir de una plantilla base minimalista y limpia, donde el producto es el protagonista.
     - El dueño personaliza su tienda desde `/{empresa}/personalizar` (colores, tipografía, fondo, logo, banner, layout y configuración de secciones) con vista previa en vivo (Desktop/Mobile).
 4. **Catálogo y Flujo de Pedidos:**
     - Los productos soportan variantes (`tallas`, `colores`), `stock` e `imagen`.

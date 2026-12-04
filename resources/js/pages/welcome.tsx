@@ -31,7 +31,7 @@ export default function Welcome({
     storefrontConfig = null,
     isExpired = false,
 }: WelcomeProps) {
-    const currentTheme = COLOR_THEMES[empresa?.tema_color || 'miniso'] || COLOR_THEMES.miniso;
+    const currentTheme = COLOR_THEMES[empresa?.tema_color || 'crimson'] || COLOR_THEMES.crimson;
     const currentFont = FONT_THEMES[empresa?.tipografia || 'inter'] || FONT_THEMES.inter;
     const backgroundStyle = empresa?.fondo_estilo || 'clean';
 

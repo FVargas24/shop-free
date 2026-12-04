@@ -16,7 +16,7 @@ resources/js/
 │   ├── shared/                # Componentes reusados por 2 o más dominios diferentes
 │   │   ├── ConfirmDialog.tsx
 │   │   └── ImagePreviewModal.tsx
-│   ├── storefront/            # Bloques y secciones de la tienda pública (ej. estilo Miniso)
+│   ├── storefront/            # Bloques y secciones de la tienda pública (plantilla base)
 │   │   ├── StoreHeader.tsx
 │   │   ├── HeroBanner.tsx
 │   │   ├── ProductGrid.tsx

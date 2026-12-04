@@ -74,7 +74,7 @@ export function ProductCatalogSection({
 
     return (
         <section id="catalog" className="max-w-6xl mx-auto px-4 md:px-6 space-y-5">
-            {/* Título de sección estilo Miniso */}
+            {/* Título de sección */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
                     <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">

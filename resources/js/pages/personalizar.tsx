@@ -116,7 +116,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
         nombre_empresa: empresa.nombre_empresa || '',
         celular: empresa.celular || '',
         descripcion: empresa.descripcion || '',
-        tema_color: empresa.tema_color || 'miniso',
+        tema_color: empresa.tema_color || 'crimson',
         fondo_estilo: empresa.fondo_estilo || 'clean',
         tipografia: empresa.tipografia || 'inter',
         layout_vista: empresa.layout_vista || 'grid',
@@ -130,7 +130,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
         patch(route('personalizar.update', { empresa: slug }));
     };
 
-    const currentTheme = COLOR_THEMES[data.tema_color] || COLOR_THEMES.miniso;
+    const currentTheme = COLOR_THEMES[data.tema_color] || COLOR_THEMES.crimson;
     const currentFont = FONT_THEMES[data.tipografia] || FONT_THEMES.inter;
     const previewProducts = productosMuestra.length > 0 ? productosMuestra : SAMPLE_PRODUCTS;
 
@@ -161,7 +161,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                             <h1 className="text-lg font-bold tracking-tight">Personalizador Visual</h1>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            Base minimalista estilo Miniso. Edita las secciones o el estilo y revisa la vista previa en vivo.
+                            Plantilla base minimalista. Edita las secciones o el estilo y revisa la vista previa en vivo.
                         </p>
                     </div>
 

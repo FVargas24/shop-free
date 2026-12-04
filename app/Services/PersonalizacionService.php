@@ -7,7 +7,7 @@ use App\Models\Empresa;
 class PersonalizacionService
 {
     /**
-     * Devuelve la configuración por defecto estilo Miniso para una tienda.
+     * Devuelve la configuración por defecto de la plantilla base para una tienda.
      */
     public function defaultStorefrontConfig(?Empresa $empresa = null): array
     {
@@ -15,7 +15,7 @@ class PersonalizacionService
         $descripcion = $empresa?->descripcion ?: 'Diseño minimalista, calidad y precios increíbles para tu día a día.';
 
         return [
-            'preset' => 'miniso',
+            'preset' => 'base',
             'sections' => [
                 [
                     'id' => 'announcement',

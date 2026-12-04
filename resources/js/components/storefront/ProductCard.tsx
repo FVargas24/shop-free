@@ -31,7 +31,7 @@ export function ProductCard({
                     : 'border border-border/70 hover:border-foreground/20 hover:shadow-md'
             } ${isList ? 'flex flex-row items-center p-3 gap-4' : 'flex flex-col'}`}
         >
-            {/* Imagen 1:1 fondo neutro estilo Miniso */}
+            {/* Imagen 1:1 fondo neutro */}
             <div
                 onClick={() => onOpenQuickView(producto)}
                 className={`relative bg-zinc-100 dark:bg-zinc-900 overflow-hidden cursor-pointer ${

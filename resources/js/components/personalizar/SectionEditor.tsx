@@ -57,7 +57,7 @@ export function SectionEditor({
         }));
     };
 
-    const resetToMiniso = () => {
+    const resetToBase = () => {
         onChange(createDefaultStorefrontConfig(nombreEmpresa, descripcion));
     };
 
@@ -66,7 +66,7 @@ export function SectionEditor({
             <div className="flex items-center justify-between gap-2">
                 <div>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        Bloques de la Tienda (Base Miniso)
+                        Bloques de la Tienda
                     </h3>
                     <p className="text-[11px] text-muted-foreground">
                         Activa, reordena o edita el contenido de cada sección.
@@ -76,11 +76,11 @@ export function SectionEditor({
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={resetToMiniso}
+                    onClick={resetToBase}
                     className="h-7 px-2.5 text-[11px] gap-1 rounded-lg shrink-0"
                 >
                     <RotateCcw className="h-3 w-3" />
-                    Base Miniso
+                    Plantilla Base
                 </Button>
             </div>
 
