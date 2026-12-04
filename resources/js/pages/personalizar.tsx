@@ -395,6 +395,55 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                         empresaSlug={slug}
                                         onChange={(url) => setData('logo_url', url)}
                                     />
+
+                                    {/* Redes Sociales del Footer */}
+                                    <div className="space-y-2 pt-2 border-t">
+                                        <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
+                                            Redes Sociales (Footer)
+                                        </Label>
+                                        <Input
+                                            value={data.storefront_config.social?.instagram || ''}
+                                            onChange={(e) =>
+                                                setData('storefront_config', {
+                                                    ...data.storefront_config,
+                                                    social: {
+                                                        ...data.storefront_config.social,
+                                                        instagram: e.target.value,
+                                                    },
+                                                })
+                                            }
+                                            placeholder="URL de Instagram (https://instagram.com/...)"
+                                            className="h-8 text-xs"
+                                        />
+                                        <Input
+                                            value={data.storefront_config.social?.facebook || ''}
+                                            onChange={(e) =>
+                                                setData('storefront_config', {
+                                                    ...data.storefront_config,
+                                                    social: {
+                                                        ...data.storefront_config.social,
+                                                        facebook: e.target.value,
+                                                    },
+                                                })
+                                            }
+                                            placeholder="URL de Facebook (https://facebook.com/...)"
+                                            className="h-8 text-xs"
+                                        />
+                                        <Input
+                                            value={data.storefront_config.social?.tiktok || ''}
+                                            onChange={(e) =>
+                                                setData('storefront_config', {
+                                                    ...data.storefront_config,
+                                                    social: {
+                                                        ...data.storefront_config.social,
+                                                        tiktok: e.target.value,
+                                                    },
+                                                })
+                                            }
+                                            placeholder="URL de TikTok (https://tiktok.com/@...)"
+                                            className="h-8 text-xs"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         )}

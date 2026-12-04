@@ -71,6 +71,16 @@ export function SectionEditor({
 
         return (
             <div className="space-y-2 pt-1">
+                <label className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg border border-border bg-background cursor-pointer">
+                    <span className="text-[11px] font-semibold">Solo imagen (ocultar textos)</span>
+                    <input
+                        type="checkbox"
+                        checked={Boolean(props.hideText)}
+                        onChange={(e) => updateProp(section.id, 'hideText', e.target.checked)}
+                        className="h-3.5 w-3.5 accent-primary"
+                    />
+                </label>
+
                 <div className="grid gap-1">
                     <Label className="text-[11px]">Ajuste de imagen</Label>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -369,6 +379,21 @@ export function SectionEditor({
                                                 empresaSlug={empresaSlug}
                                                 onChange={(url) => updateProp(section.id, 'imageUrl', url)}
                                             />
+                                            <div className="grid grid-cols-2 gap-1.5 pt-1">
+                                                {[1, 2, 3, 4].map((num) => (
+                                                    <div key={num} className="grid gap-1">
+                                                        <Label className="text-[10px]">Círculo {num}</Label>
+                                                        <Input
+                                                            value={(props[`pill${num}`] as string) || ''}
+                                                            onChange={(e) =>
+                                                                updateProp(section.id, `pill${num}`, e.target.value)
+                                                            }
+                                                            placeholder={`Colección ${num}`}
+                                                            className="h-7 text-[11px]"
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
                                             {renderImageFitControls(section)}
                                         </>
                                     )}

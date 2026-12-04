@@ -100,6 +100,7 @@ class PersonalizacionService
 
         return [
             'preset' => $saved['preset'] ?? $defaults['preset'],
+            'social' => $saved['social'] ?? [],
             'sections' => $saved['sections'],
         ];
     }

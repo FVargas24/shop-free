@@ -30,8 +30,15 @@ export interface StorefrontSection {
     props: Record<string, string | number | boolean | undefined>;
 }
 
+export interface StorefrontSocial {
+    instagram?: string;
+    facebook?: string;
+    tiktok?: string;
+}
+
 export interface StorefrontConfig {
     preset: 'base' | 'minimal' | 'boutique';
+    social?: StorefrontSocial;
     sections: StorefrontSection[];
 }
 

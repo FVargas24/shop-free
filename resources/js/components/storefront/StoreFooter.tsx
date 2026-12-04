@@ -1,18 +1,30 @@
-import { ArrowUp, MessageCircle, Package } from 'lucide-react';
+import { ArrowUp, Facebook, Instagram, MessageCircle, Music2, Package } from 'lucide-react';
 
-import { type Empresa } from '@/components/storefront/types';
+import { type Empresa, type StorefrontSocial } from '@/components/storefront/types';
 
 interface StoreFooterProps {
     empresa: Empresa;
+    social?: StorefrontSocial;
     accentHex: string;
     isPreview?: boolean;
 }
 
-export function StoreFooter({ empresa, accentHex, isPreview = false }: StoreFooterProps) {
+export function StoreFooter({
+    empresa,
+    social,
+    accentHex,
+    isPreview = false,
+}: StoreFooterProps) {
     const scrollToTop = () => {
         if (isPreview) return;
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+
+    const socialLinks = [
+        { key: 'instagram', label: 'Instagram', url: social?.instagram, icon: Instagram },
+        { key: 'facebook', label: 'Facebook', url: social?.facebook, icon: Facebook },
+        { key: 'tiktok', label: 'TikTok', url: social?.tiktok, icon: Music2 },
+    ].filter((item) => Boolean(item.url?.trim()));
 
     return (
         <footer
@@ -21,27 +33,64 @@ export function StoreFooter({ empresa, accentHex, isPreview = false }: StoreFoot
         >
             <div className="max-w-7xl mx-auto space-y-10">
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
-                    {/* Columna izquierda: Logo y contacto (estilo Imagen 5) */}
+                    {/* Columna izquierda: Logo, descripción y contacto */}
                     <div className="md:col-span-2 space-y-3">
-                        {empresa.logo_url ? (
-                            <img
-                                src={empresa.logo_url}
-                                alt={empresa.nombre_empresa}
-                                className="h-10 w-10 rounded-lg object-cover border border-border"
-                            />
-                        ) : (
-                            <div
-                                className="h-10 w-10 rounded-lg flex items-center justify-center text-white font-black text-xs"
-                                style={{ backgroundColor: accentHex }}
-                            >
-                                {empresa.nombre_empresa?.slice(0, 2).toUpperCase() || <Package className="h-4 w-4" />}
-                            </div>
+                        <div className="flex items-center gap-2.5">
+                            {empresa.logo_url ? (
+                                <img
+                                    src={empresa.logo_url}
+                                    alt={empresa.nombre_empresa}
+                                    className="h-10 w-10 rounded-lg object-cover border border-border"
+                                />
+                            ) : (
+                                <div
+                                    className="h-10 w-10 rounded-lg flex items-center justify-center text-white font-black text-xs"
+                                    style={{ backgroundColor: accentHex }}
+                                >
+                                    {empresa.nombre_empresa?.slice(0, 2).toUpperCase() || (
+                                        <Package className="h-4 w-4" />
+                                    )}
+                                </div>
+                            )}
+                            <span className="font-bold text-base text-foreground">
+                                {empresa.nombre_empresa || 'Tienda'}
+                            </span>
+                        </div>
+
+                        {empresa.descripcion && (
+                            <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
+                                {empresa.descripcion}
+                            </p>
                         )}
 
-                        <p className="text-xs text-muted-foreground">Atención al cliente</p>
-                        <p className="text-base font-bold text-foreground">
-                            {empresa.celular ? `WhatsApp: ${empresa.celular}` : empresa.nombre_empresa}
-                        </p>
+                        {empresa.celular && (
+                            <p className="text-sm font-bold text-foreground pt-1">
+                                WhatsApp: {empresa.celular}
+                            </p>
+                        )}
+
+                        {socialLinks.length > 0 && (
+                            <div className="flex items-center gap-2 pt-1">
+                                {socialLinks.map((item) => {
+                                    const Icon = item.icon;
+                                    return (
+                                        <a
+                                            key={item.key}
+                                            href={item.url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            onClick={(e) => {
+                                                if (isPreview) e.preventDefault();
+                                            }}
+                                            aria-label={item.label}
+                                            className="h-8 w-8 rounded-full border border-border bg-white dark:bg-zinc-900 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                                        >
+                                            <Icon className="h-3.5 w-3.5" />
+                                        </a>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
 
                     {/* Columnas de navegación */}
@@ -113,7 +162,6 @@ export function StoreFooter({ empresa, accentHex, isPreview = false }: StoreFoot
                         </p>
                     </div>
 
-                    {/* Botón cuadrado volver arriba (estilo Imagen 5) */}
                     <button
                         type="button"
                         onClick={scrollToTop}

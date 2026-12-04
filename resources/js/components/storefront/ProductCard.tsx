@@ -27,9 +27,13 @@ export function ProductCard({
         <article
             className={`group transition-all duration-200 ${
                 isRecentlyAdded ? 'ring-2 ring-offset-2 ring-sky-400 rounded-xl' : ''
-            } ${isList ? 'flex flex-row items-center gap-4 p-3 rounded-xl border border-border/60 bg-card' : 'flex flex-col'}`}
+            } ${
+                isList
+                    ? 'flex flex-row items-center gap-4 p-3 rounded-xl border border-border/60 bg-card'
+                    : 'flex flex-col'
+            }`}
         >
-            {/* Imagen 1:1 limpia sin bordes pesados */}
+            {/* Imagen 1:1 limpia con botón flotante en hover */}
             <div
                 onClick={() => onOpenQuickView(producto)}
                 className={`relative bg-zinc-100 dark:bg-zinc-900 overflow-hidden cursor-pointer ${
@@ -57,9 +61,25 @@ export function ProductCard({
                         {producto.stock > 0 ? `${producto.stock} disp.` : 'Agotado'}
                     </Badge>
                 )}
+
+                {!isList && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        className="absolute bottom-3 right-3 h-8 px-3 rounded-full text-white text-xs font-semibold gap-1 shadow-md sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-200 hover:opacity-95"
+                        style={{ backgroundColor: accentHex }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onQuickAdd(producto);
+                        }}
+                    >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Agregar</span>
+                    </Button>
+                )}
             </div>
 
-            {/* Info limpia debajo de la imagen (estilo Imagen 4) */}
+            {/* Info limpia debajo de la imagen */}
             <div className={`flex items-start justify-between gap-2 ${isList ? 'flex-1 min-w-0' : 'pt-3'}`}>
                 <div className="min-w-0 space-y-1">
                     <h3
@@ -69,8 +89,8 @@ export function ProductCard({
                         {producto.nombre}
                     </h3>
 
-                    <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs sm:text-sm text-foreground">
+                    <div className="flex items-center gap-2.5">
+                        <span className="font-bold text-xs sm:text-sm text-foreground tabular-nums">
                             Bs. {Number(producto.precio).toFixed(2)}
                         </span>
 
@@ -88,16 +108,18 @@ export function ProductCard({
                     </div>
                 </div>
 
-                <Button
-                    type="button"
-                    size="icon"
-                    className="h-7 w-7 rounded-full text-white shrink-0 shadow-none hover:opacity-90"
-                    style={{ backgroundColor: accentHex }}
-                    onClick={() => onQuickAdd(producto)}
-                    title="Agregar al carrito"
-                >
-                    <Plus className="h-3.5 w-3.5" />
-                </Button>
+                {isList && (
+                    <Button
+                        type="button"
+                        size="icon"
+                        className="h-8 w-8 rounded-full text-white shrink-0 shadow-none hover:opacity-90"
+                        style={{ backgroundColor: accentHex }}
+                        onClick={() => onQuickAdd(producto)}
+                        title="Agregar al carrito"
+                    >
+                        <Plus className="h-3.5 w-3.5" />
+                    </Button>
+                )}
             </div>
         </article>
     );

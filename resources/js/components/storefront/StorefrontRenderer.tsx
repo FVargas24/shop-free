@@ -81,6 +81,7 @@ export function StorefrontRenderer({
                         slide2Title={props.slide2Title as string | undefined}
                         slide2Subtitle={props.slide2Subtitle as string | undefined}
                         slide2ImageUrl={props.slide2ImageUrl as string | undefined}
+                        hideText={Boolean(props.hideText)}
                         imageFit={(props.imageFit as 'cover' | 'contain') || 'cover'}
                         imagePosition={(props.imagePosition as 'center' | 'top' | 'bottom') || 'center'}
                         accentHex={accentHex}
@@ -114,6 +115,11 @@ export function StorefrontRenderer({
                         subtitle={props.subtitle as string | undefined}
                         ctaText={props.ctaText as string | undefined}
                         imageUrl={props.imageUrl as string | undefined}
+                        pill1={props.pill1 as string | undefined}
+                        pill2={props.pill2 as string | undefined}
+                        pill3={props.pill3 as string | undefined}
+                        pill4={props.pill4 as string | undefined}
+                        hideText={Boolean(props.hideText)}
                         imageFit={(props.imageFit as 'cover' | 'contain') || 'cover'}
                         imagePosition={(props.imagePosition as 'center' | 'top' | 'bottom') || 'center'}
                         accentHex={accentHex}
@@ -175,7 +181,12 @@ export function StorefrontRenderer({
 
             <main className="flex-1">{bodySections.map(renderSection)}</main>
 
-            <StoreFooter empresa={empresa} accentHex={accentHex} isPreview={isPreview} />
+            <StoreFooter
+                empresa={empresa}
+                social={resolvedConfig.social}
+                accentHex={accentHex}
+                isPreview={isPreview}
+            />
         </div>
     );
 }

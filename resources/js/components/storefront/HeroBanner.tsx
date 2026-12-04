@@ -12,6 +12,7 @@ interface HeroBannerProps {
     slide2Title?: string;
     slide2Subtitle?: string;
     slide2ImageUrl?: string;
+    hideText?: boolean;
     imageFit?: 'cover' | 'contain';
     imagePosition?: 'center' | 'top' | 'bottom';
     accentHex: string;
@@ -33,6 +34,7 @@ export function HeroBanner({
     slide2Title,
     slide2Subtitle,
     slide2ImageUrl,
+    hideText = false,
     imageFit = 'cover',
     imagePosition = 'center',
     accentHex,
@@ -61,6 +63,7 @@ export function HeroBanner({
     const current = slides[activeSlide] || slides[0];
     const isContain = imageFit === 'contain';
     const posClass = POSITION_CLASSES[imagePosition] || 'object-center';
+    const showTextOverlay = !(hideText && current.imageUrl);
 
     const scrollToCatalog = () => {
         if (isPreview) return;
@@ -87,7 +90,9 @@ export function HeroBanner({
                                 isContain ? 'object-contain' : `object-cover ${posClass}`
                             }`}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+                        {showTextOverlay && (
+                            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+                        )}
                     </>
                 ) : (
                     <div
@@ -98,57 +103,61 @@ export function HeroBanner({
                     />
                 )}
 
-                <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-12">
-                    <div className="max-w-xl space-y-4">
-                        {current.badge && (
-                            <span
-                                className="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full text-white"
-                                style={{ backgroundColor: accentHex }}
-                            >
-                                {current.badge}
-                            </span>
-                        )}
-
-                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.1]">
-                            {current.title}
-                        </h2>
-
-                        {current.subtitle && (
-                            <p className="text-xs sm:text-sm md:text-base text-zinc-200 max-w-md leading-relaxed">
-                                {current.subtitle}
-                            </p>
-                        )}
-
-                        {ctaText && (
-                            <div className="pt-2">
-                                <Button
-                                    type="button"
-                                    onClick={scrollToCatalog}
-                                    className="rounded-full px-7 h-10 text-xs font-bold text-white gap-2 hover:opacity-90"
+                {showTextOverlay && (
+                    <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-12">
+                        <div className="max-w-xl space-y-4">
+                            {current.badge && (
+                                <span
+                                    className="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full text-white"
                                     style={{ backgroundColor: accentHex }}
                                 >
-                                    <span>{ctaText}</span>
-                                    <ArrowRight className="h-3.5 w-3.5" />
-                                </Button>
-                            </div>
-                        )}
-                    </div>
-                </div>
+                                    {current.badge}
+                                </span>
+                            )}
 
-                <div className="absolute bottom-5 inset-x-0 z-10 flex items-center justify-center gap-2">
-                    {slides.map((_, index) => (
-                        <button
-                            key={index}
-                            type="button"
-                            onClick={() => setActiveSlide(index)}
-                            aria-label={`Slide ${index + 1}`}
-                            className={`h-2 rounded-full transition-all ${
-                                activeSlide === index ? 'w-5' : 'w-2 bg-white/60 hover:bg-white'
-                            }`}
-                            style={activeSlide === index ? { backgroundColor: accentHex } : undefined}
-                        />
-                    ))}
-                </div>
+                            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.1]">
+                                {current.title}
+                            </h2>
+
+                            {current.subtitle && (
+                                <p className="text-xs sm:text-sm md:text-base text-zinc-200 max-w-md leading-relaxed">
+                                    {current.subtitle}
+                                </p>
+                            )}
+
+                            {ctaText && (
+                                <div className="pt-2">
+                                    <Button
+                                        type="button"
+                                        onClick={scrollToCatalog}
+                                        className="rounded-full px-7 h-10 text-xs font-bold text-white gap-2 hover:opacity-90"
+                                        style={{ backgroundColor: accentHex }}
+                                    >
+                                        <span>{ctaText}</span>
+                                        <ArrowRight className="h-3.5 w-3.5" />
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {slides.length > 1 && (
+                    <div className="absolute bottom-5 inset-x-0 z-10 flex items-center justify-center gap-2">
+                        {slides.map((_, index) => (
+                            <button
+                                key={index}
+                                type="button"
+                                onClick={() => setActiveSlide(index)}
+                                aria-label={`Slide ${index + 1}`}
+                                className={`h-2 rounded-full transition-all ${
+                                    activeSlide === index ? 'w-5' : 'w-2 bg-white/60 hover:bg-white'
+                                }`}
+                                style={activeSlide === index ? { backgroundColor: accentHex } : undefined}
+                            />
+                        ))}
+                    </div>
+                )}
             </div>
         </section>
     );
