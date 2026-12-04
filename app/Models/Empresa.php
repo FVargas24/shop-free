@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Empresa extends Model
 {
-    //
     protected $fillable = [
         'user_id',
         'nombre_empresa',
@@ -21,7 +20,13 @@ class Empresa extends Model
         'banner_url',
         'logo_url',
         'descripcion',
-        'layout_vista'
+        'layout_vista',
+        'storefront_config',
+    ];
+
+    protected $casts = [
+        'activo' => 'boolean',
+        'storefront_config' => 'array',
     ];
 
     protected static function boot()

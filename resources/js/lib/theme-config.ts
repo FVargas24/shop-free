@@ -8,6 +8,14 @@ export interface ColorTheme {
 }
 
 export const COLOR_THEMES: Record<string, ColorTheme> = {
+    miniso: {
+        id: 'miniso',
+        name: 'Miniso Rojo',
+        bgHex: '#E60012',
+        classColor: 'bg-[#E60012] text-white hover:bg-[#cc0010]',
+        badgeClass: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300',
+        primaryHsl: '355 100% 45%',
+    },
     emerald: {
         id: 'emerald',
         name: 'Esmeralda Fresco',

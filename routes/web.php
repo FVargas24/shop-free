@@ -32,10 +32,14 @@ Route::prefix('{empresa}')->group(function () {
         }
 
         $productos = $tenant ? $tenant->productos()->latest()->get() : \App\Models\Producto::all();
+        $storefrontConfig = $tenant
+            ? app(\App\Services\PersonalizacionService::class)->resolveConfig($tenant)
+            : null;
 
         return Inertia::render('welcome', [
             'productos' => $productos,
             'empresa' => $tenant,
+            'storefrontConfig' => $storefrontConfig,
             'isExpired' => $isExpired,
         ]);
     })->name('catalog.show');
