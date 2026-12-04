@@ -14,10 +14,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $admin = User::firstOrCreate(
-            ['email' => 'ronald@miracode.tech'],
+            ['email' => 'admin@admin.com'],
             [
                 'name' => 'Ronald Gutierrez Flores',
-                'password' => bcrypt('password'),
+                'password' => bcrypt('admin@admin.com'),
                 'role' => 'admin',
             ]
         );
