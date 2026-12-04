@@ -1,4 +1,12 @@
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import {
+    ArrowDown,
+    ArrowUp,
+    ChevronDown,
+    ChevronRight,
+    Image as ImageIcon,
+    RotateCcw,
+    Type,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { ImageUploadField } from '@/components/personalizar/ImageUploadField';
@@ -22,8 +30,8 @@ interface SectionEditorProps {
 
 const SECTION_LABELS: Record<StorefrontSectionType, string> = {
     announcement_bar: 'Barra de Anuncios Superior',
-    hero_banner: 'Banner Principal (Full-Width)',
-    benefits_bar: 'Slogan y 4 Métricas',
+    hero_banner: 'Banner Principal',
+    benefits_bar: 'Slogan y 4 Beneficios',
     promo_banner: 'Banner de Colección',
     product_catalog: 'Catálogo de Productos',
 };
@@ -36,6 +44,7 @@ export function SectionEditor({
     onChange,
 }: SectionEditorProps) {
     const [expandedId, setExpandedId] = useState<string | null>('hero');
+    const [heroPhotoTab, setHeroPhotoTab] = useState<1 | 2>(1);
 
     const updateSection = (id: string, updater: (section: StorefrontSection) => StorefrontSection) => {
         onChange({
@@ -64,29 +73,55 @@ export function SectionEditor({
         onChange(createDefaultStorefrontConfig(nombreEmpresa, descripcion));
     };
 
+    const renderBannerModeControl = (section: StorefrontSection) => {
+        const isOnlyImage = Boolean(section.props?.hideText);
+
+        return (
+            <div className="grid gap-1.5">
+                <Label className="text-[11px] font-semibold">Modo del Banner</Label>
+                <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                        type="button"
+                        onClick={() => updateProp(section.id, 'hideText', false)}
+                        className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                            !isOnlyImage
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                        }`}
+                    >
+                        <Type className="h-3.5 w-3.5" />
+                        Imagen + Texto
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => updateProp(section.id, 'hideText', true)}
+                        className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
+                            isOnlyImage
+                                ? 'border-primary bg-primary/10 text-primary'
+                                : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                        }`}
+                    >
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        Solo Imagen
+                    </button>
+                </div>
+            </div>
+        );
+    };
+
     const renderImageFitControls = (section: StorefrontSection) => {
         const props = section.props || {};
         const currentFit = (props.imageFit as string) || 'cover';
         const currentPos = (props.imagePosition as string) || 'center';
 
         return (
-            <div className="space-y-2 pt-1">
-                <label className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg border border-border bg-background cursor-pointer">
-                    <span className="text-[11px] font-semibold">Solo imagen (ocultar textos)</span>
-                    <input
-                        type="checkbox"
-                        checked={Boolean(props.hideText)}
-                        onChange={(e) => updateProp(section.id, 'hideText', e.target.checked)}
-                        className="h-3.5 w-3.5 accent-primary"
-                    />
-                </label>
-
+            <div className="space-y-2">
                 <div className="grid gap-1">
-                    <Label className="text-[11px]">Ajuste de imagen</Label>
+                    <Label className="text-[11px] font-semibold">Cómo mostrar la imagen</Label>
                     <div className="grid grid-cols-2 gap-1.5">
                         {[
-                            { id: 'cover', label: 'Llenar (Cover)' },
-                            { id: 'contain', label: 'Completa (Sin recorte)' },
+                            { id: 'cover', label: 'Llenar espacio' },
+                            { id: 'contain', label: 'Mostrar entera' },
                         ].map((opt) => (
                             <button
                                 key={opt.id}
@@ -102,6 +137,9 @@ export function SectionEditor({
                             </button>
                         ))}
                     </div>
+                    <p className="text-[10px] text-muted-foreground">
+                        Usa &ldquo;Mostrar entera&rdquo; si tu imagen ya tiene texto o diseño.
+                    </p>
                 </div>
 
                 {currentFit === 'cover' && (
@@ -141,7 +179,7 @@ export function SectionEditor({
                         Bloques de la Tienda
                     </h3>
                     <p className="text-[11px] text-muted-foreground">
-                        Activa, reordena o edita el contenido de cada sección.
+                        Enciende, reordena o edita cada sección.
                     </p>
                 </div>
                 <Button
@@ -161,11 +199,14 @@ export function SectionEditor({
                     const isExpanded = expandedId === section.id;
                     const label = SECTION_LABELS[section.type] || section.type;
                     const props = section.props || {};
+                    const isOnlyImage = Boolean(props.hideText);
 
                     return (
                         <div
                             key={section.id}
-                            className="rounded-xl border border-border bg-background overflow-hidden"
+                            className={`rounded-xl border border-border bg-background overflow-hidden transition-opacity ${
+                                section.visible ? '' : 'opacity-65'
+                            }`}
                         >
                             <div className="flex items-center justify-between gap-2 p-2.5">
                                 <button
@@ -207,22 +248,19 @@ export function SectionEditor({
                                         onClick={() =>
                                             updateSection(section.id, (s) => ({ ...s, visible: !s.visible }))
                                         }
-                                        className={`p-1 rounded hover:bg-muted ${
-                                            section.visible ? 'text-primary' : 'text-muted-foreground/50'
+                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${
+                                            section.visible
+                                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                                                : 'bg-muted text-muted-foreground'
                                         }`}
-                                        title={section.visible ? 'Ocultar sección' : 'Mostrar sección'}
                                     >
-                                        {section.visible ? (
-                                            <Eye className="h-3.5 w-3.5" />
-                                        ) : (
-                                            <EyeOff className="h-3.5 w-3.5" />
-                                        )}
+                                        {section.visible ? 'Visible' : 'Oculto'}
                                     </button>
                                 </div>
                             </div>
 
                             {isExpanded && (
-                                <div className="p-3 pt-2 border-t border-border/60 bg-muted/20 space-y-2.5">
+                                <div className="p-3 pt-2.5 border-t border-border/60 bg-muted/20 space-y-3">
                                     {section.type === 'announcement_bar' && (
                                         <>
                                             <div className="grid gap-1">
@@ -246,59 +284,105 @@ export function SectionEditor({
 
                                     {section.type === 'hero_banner' && (
                                         <>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Etiqueta superior</Label>
-                                                <Input
-                                                    value={(props.badge as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'badge', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
+                                            {renderBannerModeControl(section)}
+
+                                            {/* Mini-pestañas Foto 1 / Foto 2 */}
+                                            <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-muted">
+                                                {([1, 2] as const).map((num) => (
+                                                    <button
+                                                        key={num}
+                                                        type="button"
+                                                        onClick={() => setHeroPhotoTab(num)}
+                                                        className={`py-1 rounded-md text-[11px] font-bold transition-all ${
+                                                            heroPhotoTab === num
+                                                                ? 'bg-background text-foreground shadow-2xs'
+                                                                : 'text-muted-foreground'
+                                                        }`}
+                                                    >
+                                                        Foto {num}
+                                                    </button>
+                                                ))}
                                             </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Título Slide 1</Label>
-                                                <Input
-                                                    value={(props.title as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'title', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Subtítulo Slide 1</Label>
-                                                <Input
-                                                    value={(props.subtitle as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'subtitle', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <ImageUploadField
-                                                label="Imagen Slide 1 (opcional)"
-                                                value={(props.imageUrl as string) || ''}
-                                                empresaSlug={empresaSlug}
-                                                onChange={(url) => updateProp(section.id, 'imageUrl', url)}
-                                            />
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Texto del botón</Label>
-                                                <Input
-                                                    value={(props.ctaText as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'ctaText', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1 pt-1 border-t border-border/40">
-                                                <Label className="text-[11px]">Título Slide 2 (opcional)</Label>
-                                                <Input
-                                                    value={(props.slide2Title as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'slide2Title', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <ImageUploadField
-                                                label="Imagen Slide 2 (opcional)"
-                                                value={(props.slide2ImageUrl as string) || ''}
-                                                empresaSlug={empresaSlug}
-                                                onChange={(url) => updateProp(section.id, 'slide2ImageUrl', url)}
-                                            />
-                                            {renderImageFitControls(section)}
+
+                                            {heroPhotoTab === 1 ? (
+                                                <>
+                                                    <ImageUploadField
+                                                        label="Imagen principal (Foto 1)"
+                                                        value={(props.imageUrl as string) || ''}
+                                                        empresaSlug={empresaSlug}
+                                                        onChange={(url) => updateProp(section.id, 'imageUrl', url)}
+                                                    />
+                                                    {renderImageFitControls(section)}
+
+                                                    {!isOnlyImage && (
+                                                        <div className="space-y-2 pt-2 border-t border-border/40">
+                                                            <div className="grid gap-1">
+                                                                <Label className="text-[11px]">Etiqueta superior</Label>
+                                                                <Input
+                                                                    value={(props.badge as string) || ''}
+                                                                    onChange={(e) => updateProp(section.id, 'badge', e.target.value)}
+                                                                    className="h-8 text-xs"
+                                                                />
+                                                            </div>
+                                                            <div className="grid gap-1">
+                                                                <Label className="text-[11px]">Título</Label>
+                                                                <Input
+                                                                    value={(props.title as string) || ''}
+                                                                    onChange={(e) => updateProp(section.id, 'title', e.target.value)}
+                                                                    className="h-8 text-xs"
+                                                                />
+                                                            </div>
+                                                            <div className="grid gap-1">
+                                                                <Label className="text-[11px]">Subtítulo</Label>
+                                                                <Input
+                                                                    value={(props.subtitle as string) || ''}
+                                                                    onChange={(e) => updateProp(section.id, 'subtitle', e.target.value)}
+                                                                    className="h-8 text-xs"
+                                                                />
+                                                            </div>
+                                                            <div className="grid gap-1">
+                                                                <Label className="text-[11px]">Texto del botón</Label>
+                                                                <Input
+                                                                    value={(props.ctaText as string) || ''}
+                                                                    onChange={(e) => updateProp(section.id, 'ctaText', e.target.value)}
+                                                                    className="h-8 text-xs"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <ImageUploadField
+                                                        label="Imagen secundaria (Foto 2)"
+                                                        value={(props.slide2ImageUrl as string) || ''}
+                                                        empresaSlug={empresaSlug}
+                                                        onChange={(url) => updateProp(section.id, 'slide2ImageUrl', url)}
+                                                    />
+                                                    {!isOnlyImage && (
+                                                        <div className="space-y-2 pt-2 border-t border-border/40">
+                                                            <div className="grid gap-1">
+                                                                <Label className="text-[11px]">Título Foto 2</Label>
+                                                                <Input
+                                                                    value={(props.slide2Title as string) || ''}
+                                                                    onChange={(e) => updateProp(section.id, 'slide2Title', e.target.value)}
+                                                                    className="h-8 text-xs"
+                                                                />
+                                                            </div>
+                                                            <div className="grid gap-1">
+                                                                <Label className="text-[11px]">Subtítulo Foto 2</Label>
+                                                                <Input
+                                                                    value={(props.slide2Subtitle as string) || ''}
+                                                                    onChange={(e) =>
+                                                                        updateProp(section.id, 'slide2Subtitle', e.target.value)
+                                                                    }
+                                                                    className="h-8 text-xs"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </>
+                                            )}
                                         </>
                                     )}
 
@@ -341,45 +425,54 @@ export function SectionEditor({
 
                                     {section.type === 'promo_banner' && (
                                         <>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Etiqueta superior</Label>
-                                                <Input
-                                                    value={(props.eyebrow as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'eyebrow', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Título de colección</Label>
-                                                <Input
-                                                    value={(props.title as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'title', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Subtítulo</Label>
-                                                <Input
-                                                    value={(props.subtitle as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'subtitle', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
-                                            <div className="grid gap-1">
-                                                <Label className="text-[11px]">Texto del botón</Label>
-                                                <Input
-                                                    value={(props.ctaText as string) || ''}
-                                                    onChange={(e) => updateProp(section.id, 'ctaText', e.target.value)}
-                                                    className="h-8 text-xs"
-                                                />
-                                            </div>
+                                            {renderBannerModeControl(section)}
+
                                             <ImageUploadField
-                                                label="Imagen de fondo (opcional)"
+                                                label="Imagen de fondo"
                                                 value={(props.imageUrl as string) || ''}
                                                 empresaSlug={empresaSlug}
                                                 onChange={(url) => updateProp(section.id, 'imageUrl', url)}
                                             />
-                                            <div className="grid grid-cols-2 gap-1.5 pt-1">
+                                            {renderImageFitControls(section)}
+
+                                            {!isOnlyImage && (
+                                                <div className="space-y-2 pt-2 border-t border-border/40">
+                                                    <div className="grid gap-1">
+                                                        <Label className="text-[11px]">Etiqueta superior</Label>
+                                                        <Input
+                                                            value={(props.eyebrow as string) || ''}
+                                                            onChange={(e) => updateProp(section.id, 'eyebrow', e.target.value)}
+                                                            className="h-8 text-xs"
+                                                        />
+                                                    </div>
+                                                    <div className="grid gap-1">
+                                                        <Label className="text-[11px]">Título de colección</Label>
+                                                        <Input
+                                                            value={(props.title as string) || ''}
+                                                            onChange={(e) => updateProp(section.id, 'title', e.target.value)}
+                                                            className="h-8 text-xs"
+                                                        />
+                                                    </div>
+                                                    <div className="grid gap-1">
+                                                        <Label className="text-[11px]">Subtítulo</Label>
+                                                        <Input
+                                                            value={(props.subtitle as string) || ''}
+                                                            onChange={(e) => updateProp(section.id, 'subtitle', e.target.value)}
+                                                            className="h-8 text-xs"
+                                                        />
+                                                    </div>
+                                                    <div className="grid gap-1">
+                                                        <Label className="text-[11px]">Texto del botón</Label>
+                                                        <Input
+                                                            value={(props.ctaText as string) || ''}
+                                                            onChange={(e) => updateProp(section.id, 'ctaText', e.target.value)}
+                                                            className="h-8 text-xs"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-border/40">
                                                 {[1, 2, 3, 4].map((num) => (
                                                     <div key={num} className="grid gap-1">
                                                         <Label className="text-[10px]">Círculo {num}</Label>
@@ -394,7 +487,6 @@ export function SectionEditor({
                                                     </div>
                                                 ))}
                                             </div>
-                                            {renderImageFitControls(section)}
                                         </>
                                     )}
 

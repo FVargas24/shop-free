@@ -50,7 +50,7 @@ export function PromoBanner({
     const [activeCollection, setActiveCollection] = useState(0);
     const isContain = imageFit === 'contain';
     const posClass = POSITION_CLASSES[imagePosition] || 'object-center';
-    const showTextOverlay = !(hideText && imageUrl);
+    const showTextOverlay = !hideText;
 
     const handleStep = (delta: number) => {
         setActiveCollection((prev) => (prev + delta + pills.length) % pills.length);

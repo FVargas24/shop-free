@@ -10,6 +10,7 @@ import {
     SlidersHorizontal,
     Smartphone,
     Sparkles,
+    Store,
     Type,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -105,7 +106,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
         },
     ];
 
-    const [activeTab, setActiveTab] = useState<'estilo' | 'secciones'>('secciones');
+    const [activeTab, setActiveTab] = useState<'secciones' | 'apariencia' | 'tienda'>('secciones');
     const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('desktop');
     const previewContainerRef = useRef<HTMLDivElement>(null);
     const [desktopScale, setDesktopScale] = useState(1);
@@ -183,12 +184,12 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                         </p>
                     </div>
 
-                    {/* Tabs */}
-                    <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted">
+                    {/* 3 Pestañas claras */}
+                    <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-muted">
                         <button
                             type="button"
                             onClick={() => setActiveTab('secciones')}
-                            className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
                                 activeTab === 'secciones'
                                     ? 'bg-background text-foreground shadow-xs'
                                     : 'text-muted-foreground hover:text-foreground'
@@ -199,20 +200,32 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                         </button>
                         <button
                             type="button"
-                            onClick={() => setActiveTab('estilo')}
-                            className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                                activeTab === 'estilo'
+                            onClick={() => setActiveTab('apariencia')}
+                            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                activeTab === 'apariencia'
                                     ? 'bg-background text-foreground shadow-xs'
                                     : 'text-muted-foreground hover:text-foreground'
                             }`}
                         >
                             <Palette className="h-3.5 w-3.5" />
-                            Estilo & Marca
+                            Apariencia
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('tienda')}
+                            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                activeTab === 'tienda'
+                                    ? 'bg-background text-foreground shadow-xs'
+                                    : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                        >
+                            <Store className="h-3.5 w-3.5" />
+                            Tienda
                         </button>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {activeTab === 'secciones' ? (
+                        {activeTab === 'secciones' && (
                             <SectionEditor
                                 config={data.storefront_config}
                                 empresaSlug={slug}
@@ -220,7 +233,9 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                 descripcion={data.descripcion}
                                 onChange={(next) => setData('storefront_config', next)}
                             />
-                        ) : (
+                        )}
+
+                        {activeTab === 'apariencia' && (
                             <div className="space-y-6">
                                 {/* Color de marca */}
                                 <div className="space-y-2.5">
@@ -347,9 +362,11 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                         ))}
                                     </div>
                                 </div>
+                            </div>
+                        )}
 
-                                {/* Datos de tienda */}
-                                <div className="space-y-3 pt-2 border-t">
+                        {activeTab === 'tienda' && (
+                            <div className="space-y-4">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="nombre_empresa" className="text-xs font-semibold flex items-center justify-between">
                                             <span>Nombre de tu Tienda</span>
@@ -444,7 +461,6 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                             className="h-8 text-xs"
                                         />
                                     </div>
-                                </div>
                             </div>
                         )}
 

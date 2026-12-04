@@ -63,7 +63,7 @@ export function HeroBanner({
     const current = slides[activeSlide] || slides[0];
     const isContain = imageFit === 'contain';
     const posClass = POSITION_CLASSES[imagePosition] || 'object-center';
-    const showTextOverlay = !(hideText && current.imageUrl);
+    const showTextOverlay = !hideText;
 
     const scrollToCatalog = () => {
         if (isPreview) return;
