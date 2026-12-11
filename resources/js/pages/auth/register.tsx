@@ -583,16 +583,6 @@ export default function Register({
                 {step === 3 && (
                     <div className="animate-in fade-in zoom-in-95 duration-400 space-y-5">
                         <div className="rounded-2xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-950/20 p-5 space-y-4">
-                            <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                                <div>
-                                    <span className="text-[10px] uppercase font-bold text-sky-600 dark:text-sky-400 tracking-wider">Plan Seleccionado</span>
-                                    <h4 className="font-extrabold text-sm text-foreground">Plan Gratuito (1 Mes de Prueba)</h4>
-                                </div>
-                                <span className="px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                                    Bs. 0 / GRATIS
-                                </span>
-                            </div>
-
                             <div className="space-y-3">
                                 <h3 className="text-xs font-black uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
                                     <Building2 className="h-3.5 w-3.5" /> Resumen del Negocio
