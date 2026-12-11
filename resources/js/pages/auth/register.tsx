@@ -554,9 +554,6 @@ export default function Register({
                             )}
                         </div>
 
-                        <div className="rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-900 p-3 text-xs text-sky-900 dark:text-sky-200">
-                            No necesitas inventar una contraseña: al finalizar, nuestro sistema generará una clave segura para ti.
-                        </div>
 
                         <div className="grid grid-cols-2 gap-3 mt-2">
                             <Button type="button" onClick={prevStep} variant="outline" className="h-11 rounded-xl text-xs font-bold" disabled={isCheckingAvailability}>
