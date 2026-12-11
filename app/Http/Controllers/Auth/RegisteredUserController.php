@@ -106,12 +106,10 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
-
         return back()->with([
             'generated_password' => $generatedPassword,
             'registered_email' => $user->email,
-            'dashboard_url' => route('dashboard', ['empresa' => $empresa->slug]),
+            'dashboard_url' => route('login'),
         ]);
     }
 

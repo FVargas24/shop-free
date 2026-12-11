@@ -679,20 +679,32 @@ export default function Register({
                         <div className="rounded-2xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/30 p-3.5 space-y-1">
                             <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-xs">
                                 <Camera className="h-4 w-4 shrink-0" />
-                                <span>¡Saca captura de pantalla ahora!</span>
+                                <span>¡Toma una captura de pantalla para que no lo pierdas!</span>
                             </div>
                             <p className="text-[11px] text-amber-900/80 dark:text-amber-200/80">
-                                Esta es tu contraseña de acceso. Guárdala antes de entrar a tu panel.
+                                Aquí tienes tu usuario y tu contraseña de acceso. Guárdalos antes de continuar.
                             </p>
                         </div>
 
-                        <div className="rounded-2xl border border-border bg-muted/40 p-4 text-center space-y-2.5">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                                Tu contraseña
-                            </span>
-                            <div className="text-2xl font-mono font-black tracking-wider text-foreground select-all">
-                                {generatedPassword}
+                        <div className="rounded-2xl border border-border bg-muted/40 p-4 space-y-3">
+                            <div>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                    Tu usuario (correo)
+                                </span>
+                                <div className="text-sm font-bold text-foreground select-all break-all mt-0.5">
+                                    {registeredEmail}
+                                </div>
                             </div>
+
+                            <div className="pt-2 border-t border-border/60 text-center space-y-2">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                    Tu contraseña
+                                </span>
+                                <div className="text-2xl font-mono font-black tracking-wider text-foreground select-all">
+                                    {generatedPassword}
+                                </div>
+                            </div>
+
                             <Button
                                 type="button"
                                 variant="outline"
@@ -724,7 +736,7 @@ export default function Register({
                         </div>
 
                         <Button asChild className="w-full h-11 rounded-xl font-bold text-xs">
-                            <Link href={dashboardUrl || '/'}>Ir a mi Panel de Tienda</Link>
+                            <Link href={dashboardUrl || route('login')}>Ir a Iniciar Sesión</Link>
                         </Button>
                     </div>
                 </DialogContent>

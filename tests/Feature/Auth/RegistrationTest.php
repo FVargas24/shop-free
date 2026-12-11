@@ -18,7 +18,7 @@ test('new users can register without password and receive generated password', f
         'tipo' => 'Moda',
     ]);
 
-    $this->assertAuthenticated();
+    $this->assertGuest();
     $response->assertSessionHasNoErrors();
     $response->assertSessionHas('generated_password');
     $response->assertSessionHas('registered_email', 'test@example.com');
@@ -28,4 +28,11 @@ test('new users can register without password and receive generated password', f
 
     expect($generatedPassword)->toStartWith('SF-');
     expect(Hash::check($generatedPassword, $user->password))->toBeTrue();
+
+    // Verificar que puede iniciar sesión con la contraseña generada
+    $this->post('/login', [
+        'email' => 'test@example.com',
+        'password' => $generatedPassword,
+    ])->assertRedirect();
+    $this->assertAuthenticatedAs($user);
 });
