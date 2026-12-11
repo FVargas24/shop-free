@@ -390,13 +390,46 @@ export function SimpleInfoEditor({
                                 </button>
                             </div>
                             {benefits.visible && (
-                                <Input
-                                    value={(benefits.props?.heading as string) || ''}
-                                    onChange={(e) =>
-                                        updateSectionProp('benefits_bar', 'heading', e.target.value)
-                                    }
-                                    className="h-8 text-xs"
-                                />
+                                <div className="space-y-2.5">
+                                    <div className="grid gap-1">
+                                        <Label className="text-[11px]">Título de beneficios</Label>
+                                        <Input
+                                            value={(benefits.props?.heading as string) || ''}
+                                            onChange={(e) =>
+                                                updateSectionProp('benefits_bar', 'heading', e.target.value)
+                                            }
+                                            className="h-8 text-xs"
+                                        />
+                                    </div>
+                                    {[1, 2, 3, 4].map((num) => (
+                                        <div key={num} className="grid grid-cols-2 gap-2">
+                                            <Input
+                                                value={(benefits.props?.[`item${num}Label`] as string) || ''}
+                                                onChange={(e) =>
+                                                    updateSectionProp(
+                                                        'benefits_bar',
+                                                        `item${num}Label`,
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder={`Beneficio ${num}`}
+                                                className="h-8 text-xs"
+                                            />
+                                            <Input
+                                                value={(benefits.props?.[`item${num}Value`] as string) || ''}
+                                                onChange={(e) =>
+                                                    updateSectionProp(
+                                                        'benefits_bar',
+                                                        `item${num}Value`,
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder={`Dato ${num}`}
+                                                className="h-8 text-xs"
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
                             )}
                         </div>
                     )}
