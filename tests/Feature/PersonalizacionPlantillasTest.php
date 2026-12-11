@@ -29,7 +29,7 @@ test('dueño puede guardar plantillas, tokens de diseño personalizados y secci�
                 'preset' => $preset,
                 'design' => [
                     'customAccentHex' => '#C9A227',
-                    'headerStyle' => 'centered',
+                    'headerStyle' => 'floating',
                     'heroVariant' => 'split',
                     'catalogVariant' => 'lookbook',
                     'cardStyle' => 'bordered',
@@ -164,4 +164,32 @@ test('registro inicializa plantilla acorde al rubro de restaurante y moda', func
     $atelier = Empresa::where('slug', 'atelier-sur')->firstOrFail();
     expect($atelier->storefront_config['preset'])->toBe('boutique');
     expect($atelier->storefront_config['design']['catalogVariant'])->toBe('lookbook');
+});
+
+test('configuración de perfil multi-tenant responde y actualiza correctamente dentro del slug', function () {
+    $owner = User::factory()->create([
+        'name' => 'Usuario Inicial',
+        'email' => 'inicial@example.com',
+    ]);
+
+    $empresa = Empresa::create([
+        'user_id' => $owner->id,
+        'nombre_empresa' => 'Tienda Settings',
+        'slug' => 'tienda-settings',
+        'celular' => '71234567',
+        'tipo' => 'Moda',
+    ]);
+
+    $this->actingAs($owner)
+        ->get(route('profile.edit', ['empresa' => $empresa->slug]))
+        ->assertOk();
+
+    $this->actingAs($owner)
+        ->patch(route('profile.update', ['empresa' => $empresa->slug]), [
+            'name' => 'Usuario Actualizado',
+            'email' => 'inicial@example.com',
+        ])
+        ->assertRedirect(route('profile.edit', ['empresa' => $empresa->slug]));
+
+    expect($owner->fresh()->name)->toBe('Usuario Actualizado');
 });

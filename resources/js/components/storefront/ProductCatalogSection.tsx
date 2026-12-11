@@ -24,6 +24,8 @@ interface ProductCatalogSectionProps {
     onSearchChange: (value: string) => void;
     selectedTallaFilter: string;
     onTallaFilterChange: (talla: string) => void;
+    onlyOffers?: boolean;
+    onOnlyOffersChange?: (active: boolean) => void;
     accentHex: string;
     recentlyAddedId: number | null;
     onOpenQuickView: (producto: Producto) => void;
@@ -49,6 +51,8 @@ export function ProductCatalogSection({
     onSearchChange,
     selectedTallaFilter,
     onTallaFilterChange,
+    onlyOffers = false,
+    onOnlyOffersChange,
     accentHex,
     recentlyAddedId,
     onOpenQuickView,
@@ -78,6 +82,16 @@ export function ProductCatalogSection({
     }, [productos]);
 
     const useCategories = availableCategories.length > 0;
+    const hasOffers = useMemo(
+        () =>
+            productos.some(
+                (p) =>
+                    p.precio_anterior !== null &&
+                    p.precio_anterior !== undefined &&
+                    Number(p.precio_anterior) > Number(p.precio),
+            ),
+        [productos],
+    );
 
     const filteredProductos = useMemo(() => {
         return productos.filter((p) => {
@@ -97,9 +111,15 @@ export function ProductCatalogSection({
                 selectedTallaFilter === 'all' ||
                 (Array.isArray(p.tallas) && p.tallas.includes(selectedTallaFilter));
 
-            return matchesQuery && matchesCategory && matchesTalla;
+            const matchesOffer =
+                !onlyOffers ||
+                (p.precio_anterior !== null &&
+                    p.precio_anterior !== undefined &&
+                    Number(p.precio_anterior) > Number(p.precio));
+
+            return matchesQuery && matchesCategory && matchesTalla && matchesOffer;
         });
-    }, [productos, searchQuery, selectedCategory, selectedTallaFilter, useCategories]);
+    }, [productos, searchQuery, selectedCategory, selectedTallaFilter, useCategories, onlyOffers]);
 
     const pageSize = columns === 4 ? 8 : 6;
     const totalPages = Math.max(1, Math.ceil(filteredProductos.length / pageSize));
@@ -188,16 +208,35 @@ export function ProductCatalogSection({
     const renderCategoryChips = (centered = false) => {
         if (!showFilters) return null;
 
+        const offerChip = hasOffers && onOnlyOffersChange && (
+            <button
+                type="button"
+                onClick={() => {
+                    onOnlyOffersChange(!onlyOffers);
+                    setPage(0);
+                }}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                    onlyOffers
+                        ? 'text-white border-transparent shadow-xs'
+                        : 'bg-card border-border text-muted-foreground hover:text-foreground'
+                }`}
+                style={onlyOffers ? { backgroundColor: accentHex } : undefined}
+            >
+                Ofertas
+            </button>
+        );
+
         if (useCategories) {
             return (
                 <div className={`flex flex-wrap items-center gap-2 ${centered ? 'justify-center' : ''}`}>
                     {['all', ...availableCategories].map((cat) => {
-                        const isActive = selectedCategory === cat;
+                        const isActive = !onlyOffers && selectedCategory === cat;
                         return (
                             <button
                                 key={cat}
                                 type="button"
                                 onClick={() => {
+                                    onOnlyOffersChange?.(false);
                                     setSelectedCategory(cat);
                                     setPage(0);
                                 }}
@@ -212,21 +251,23 @@ export function ProductCatalogSection({
                             </button>
                         );
                     })}
+                    {offerChip}
                 </div>
             );
         }
 
-        if (allAvailableTallas.length === 0) return null;
+        if (allAvailableTallas.length === 0 && !offerChip) return null;
 
         return (
             <div className={`flex flex-wrap items-center gap-2 ${centered ? 'justify-center' : ''}`}>
                 {['all', ...allAvailableTallas].map((talla) => {
-                    const isActive = selectedTallaFilter === talla;
+                    const isActive = !onlyOffers && selectedTallaFilter === talla;
                     return (
                         <button
                             key={talla}
                             type="button"
                             onClick={() => {
+                                onOnlyOffersChange?.(false);
                                 onTallaFilterChange(talla);
                                 setPage(0);
                             }}
@@ -241,6 +282,7 @@ export function ProductCatalogSection({
                         </button>
                     );
                 })}
+                {offerChip}
             </div>
         );
     };

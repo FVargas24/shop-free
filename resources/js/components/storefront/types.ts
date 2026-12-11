@@ -38,7 +38,7 @@ export type StorefrontSectionType =
 
 export interface StorefrontDesign {
     customAccentHex?: string;
-    headerStyle?: 'classic' | 'centered' | 'search' | 'bio';
+    headerStyle?: 'classic' | 'floating' | 'centered' | 'search' | 'bio';
     heroVariant?: 'overlay' | 'split' | 'centered' | 'compact';
     catalogVariant?: 'tabs' | 'sidebar' | 'menu' | 'lookbook';
     cardStyle?: 'clean' | 'bordered' | 'elevated';

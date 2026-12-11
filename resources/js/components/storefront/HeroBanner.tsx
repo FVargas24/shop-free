@@ -222,103 +222,107 @@ export function HeroBanner({
 
     const heightClass =
         variant === 'compact'
-            ? 'min-h-[190px] sm:min-h-[220px] md:min-h-[250px]'
-            : 'min-h-[340px] sm:min-h-[420px] md:aspect-[16/7] md:max-h-[600px]';
+            ? 'min-h-[180px] sm:min-h-[210px] md:min-h-[230px]'
+            : 'min-h-[320px] sm:min-h-[400px] md:aspect-[16/7] md:max-h-[540px]';
+
+    const overlayRadius = radiusStyle === 'sharp' ? 'rounded-none' : 'rounded-3xl';
 
     return (
-        <section className="relative w-full overflow-hidden bg-zinc-950 text-white">
-            <div className={`relative w-full ${heightClass} flex items-center`}>
-                {current.imageUrl ? (
-                    <>
-                        {isContain && (
+        <section className="w-full px-3 sm:px-6 pt-5 pb-2">
+            <div className={`relative max-w-7xl mx-auto overflow-hidden bg-zinc-950 text-white shadow-lg ${overlayRadius}`}>
+                <div className={`relative w-full ${heightClass} flex items-center`}>
+                    {current.imageUrl ? (
+                        <>
+                            {isContain && (
+                                <img
+                                    src={current.imageUrl}
+                                    alt=""
+                                    aria-hidden="true"
+                                    className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45"
+                                />
+                            )}
                             <img
                                 src={current.imageUrl}
-                                alt=""
-                                aria-hidden="true"
-                                className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-45"
+                                alt={current.title}
+                                className={`absolute inset-0 w-full h-full ${
+                                    isContain ? 'object-contain' : `object-cover ${posClass}`
+                                }`}
                             />
-                        )}
-                        <img
-                            src={current.imageUrl}
-                            alt={current.title}
-                            className={`absolute inset-0 w-full h-full ${
-                                isContain ? 'object-contain' : `object-cover ${posClass}`
-                            }`}
+                            {showTextOverlay && (
+                                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
+                            )}
+                        </>
+                    ) : (
+                        <div
+                            className="absolute inset-0"
+                            style={{
+                                background: `radial-gradient(circle at 75% 35%, ${accentHex}45 0%, #09090b 65%)`,
+                            }}
                         />
-                        {showTextOverlay && (
-                            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent" />
-                        )}
-                    </>
-                ) : (
-                    <div
-                        className="absolute inset-0"
-                        style={{
-                            background: `radial-gradient(circle at 75% 35%, ${accentHex}45 0%, #09090b 65%)`,
-                        }}
-                    />
-                )}
+                    )}
 
-                {showTextOverlay && (
-                    <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-8 sm:py-12">
-                        <div className="max-w-xl space-y-3 sm:space-y-4">
-                            {current.badge && (
-                                <span
-                                    className="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full text-white"
-                                    style={{ backgroundColor: accentHex }}
-                                >
-                                    {current.badge}
-                                </span>
-                            )}
-
-                            <h2
-                                className={`${
-                                    variant === 'compact'
-                                        ? 'text-2xl sm:text-3xl md:text-4xl'
-                                        : 'text-3xl sm:text-4xl md:text-5xl'
-                                } font-black tracking-tight leading-[1.1]`}
-                            >
-                                {current.title}
-                            </h2>
-
-                            {current.subtitle && (
-                                <p className="text-xs sm:text-sm md:text-base text-zinc-200 max-w-md leading-relaxed">
-                                    {current.subtitle}
-                                </p>
-                            )}
-
-                            {ctaText && (
-                                <div className="pt-1">
-                                    <Button
-                                        type="button"
-                                        onClick={scrollToCatalog}
-                                        className="rounded-full px-7 h-10 text-xs font-bold text-white gap-2 hover:opacity-90"
+                    {showTextOverlay && (
+                        <div className="relative z-10 w-full px-6 md:px-12 py-8 sm:py-12">
+                            <div className="max-w-xl space-y-3 sm:space-y-4">
+                                {current.badge && (
+                                    <span
+                                        className="inline-block text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full text-white"
                                         style={{ backgroundColor: accentHex }}
                                     >
-                                        <span>{ctaText}</span>
-                                        <ArrowRight className="h-3.5 w-3.5" />
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                )}
+                                        {current.badge}
+                                    </span>
+                                )}
 
-                {slides.length > 1 && variant !== 'compact' && (
-                    <div className="absolute bottom-5 inset-x-0 z-10 flex items-center justify-center gap-2">
-                        {slides.map((_, index) => (
-                            <button
-                                key={index}
-                                type="button"
-                                onClick={() => setActiveSlide(index)}
-                                aria-label={`Slide ${index + 1}`}
-                                className={`h-2 rounded-full transition-all ${
-                                    activeSlide === index ? 'w-5' : 'w-2 bg-white/60 hover:bg-white'
-                                }`}
-                                style={activeSlide === index ? { backgroundColor: accentHex } : undefined}
-                            />
-                        ))}
-                    </div>
-                )}
+                                <h2
+                                    className={`${
+                                        variant === 'compact'
+                                            ? 'text-2xl sm:text-3xl md:text-4xl'
+                                            : 'text-3xl sm:text-4xl md:text-5xl'
+                                    } font-black tracking-tight leading-[1.1]`}
+                                >
+                                    {current.title}
+                                </h2>
+
+                                {current.subtitle && (
+                                    <p className="text-xs sm:text-sm md:text-base text-zinc-200 max-w-md leading-relaxed">
+                                        {current.subtitle}
+                                    </p>
+                                )}
+
+                                {ctaText && (
+                                    <div className="pt-1">
+                                        <Button
+                                            type="button"
+                                            onClick={scrollToCatalog}
+                                            className="rounded-full px-7 h-10 text-xs font-bold text-white gap-2 hover:opacity-90"
+                                            style={{ backgroundColor: accentHex }}
+                                        >
+                                            <span>{ctaText}</span>
+                                            <ArrowRight className="h-3.5 w-3.5" />
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {slides.length > 1 && variant !== 'compact' && (
+                        <div className="absolute bottom-5 inset-x-0 z-10 flex items-center justify-center gap-2">
+                            {slides.map((_, index) => (
+                                <button
+                                    key={index}
+                                    type="button"
+                                    onClick={() => setActiveSlide(index)}
+                                    aria-label={`Slide ${index + 1}`}
+                                    className={`h-2 rounded-full transition-all ${
+                                        activeSlide === index ? 'w-5' : 'w-2 bg-white/60 hover:bg-white'
+                                    }`}
+                                    style={activeSlide === index ? { backgroundColor: accentHex } : undefined}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
         </section>
     );

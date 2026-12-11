@@ -1,4 +1,4 @@
-import { Facebook, Instagram, MessageCircle, Music2, Package, Search, ShoppingCart, X } from 'lucide-react';
+import { Facebook, Instagram, MessageCircle, Music2, Package, Search, ShoppingCart, Tag, X } from 'lucide-react';
 import { useState } from 'react';
 
 import AppearanceToggleDropdown from '@/components/appearance-dropdown';
@@ -19,6 +19,9 @@ interface StoreHeaderProps {
     onSearchChange: (value: string) => void;
     onOpenCart: () => void;
     visibleSections?: Set<StorefrontSectionType>;
+    hasOffers?: boolean;
+    onlyOffersActive?: boolean;
+    onSelectOffers?: (active: boolean) => void;
     headerStyle?: StorefrontDesign['headerStyle'];
     surfaceTone?: StorefrontDesign['surfaceTone'];
     social?: StorefrontSocial;
@@ -34,7 +37,10 @@ export function StoreHeader({
     onSearchChange,
     onOpenCart,
     visibleSections,
-    headerStyle = 'classic',
+    hasOffers = false,
+    onlyOffersActive = false,
+    onSelectOffers,
+    headerStyle = 'floating',
     surfaceTone = 'auto',
     social,
     isPreview = false,
@@ -44,27 +50,51 @@ export function StoreHeader({
     const hasSection = (type: StorefrontSectionType) =>
         !visibleSections || visibleSections.has(type);
 
+    const cleanPhone = empresa.celular ? empresa.celular.replace(/\D/g, '') : '';
+
     const navItems = [
-        { label: 'Inicio', href: '#top', show: true },
-        { label: 'Nosotros', href: '#benefits', show: hasSection('benefits_bar') },
-        { label: 'Horarios', href: '#store-info', show: hasSection('store_info') },
-        { label: 'Colección', href: '#promo', show: hasSection('promo_banner') },
-        { label: 'Catálogo', href: '#catalog', show: hasSection('product_catalog') },
-        { label: 'Contacto', href: '#footer', show: true },
+        { label: 'Inicio', href: '#top', show: true, kind: 'top' as const },
+        { label: 'Catálogo', href: '#catalog', show: hasSection('product_catalog'), kind: 'catalog' as const },
+        { label: 'Ofertas', href: '#catalog', show: hasSection('product_catalog') && hasOffers, kind: 'offers' as const },
+        { label: 'Horarios', href: '#store-info', show: hasSection('store_info'), kind: 'anchor' as const },
+        {
+            label: 'WhatsApp',
+            href: cleanPhone ? `https://wa.me/${cleanPhone}` : '#footer',
+            show: Boolean(cleanPhone),
+            kind: 'external' as const,
+        },
     ].filter((item) => item.show);
 
-    const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    const handleNavClick = (
+        e: React.MouseEvent<HTMLAnchorElement>,
+        item: (typeof navItems)[number],
+    ) => {
         if (isPreview) {
             e.preventDefault();
             return;
         }
-        if (href === '#top') {
+
+        if (item.kind === 'top') {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        if (item.kind === 'catalog') {
+            e.preventDefault();
+            onSelectOffers?.(false);
+            document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+
+        if (item.kind === 'offers') {
+            e.preventDefault();
+            onSelectOffers?.(true);
+            document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
         }
     };
 
-    const renderLogo = (sizeClass = 'h-9 w-9', roundedClass = 'rounded-lg') =>
+    const renderLogo = (sizeClass = 'h-9 w-9', roundedClass = 'rounded-full') =>
         empresa.logo_url ? (
             <img
                 src={empresa.logo_url}
@@ -84,7 +114,7 @@ export function StoreHeader({
         <button
             type="button"
             onClick={onOpenCart}
-            className={`relative flex items-center gap-1.5 rounded-full text-foreground/80 hover:text-foreground hover:bg-muted transition-colors ${
+            className={`relative flex items-center gap-1.5 rounded-full text-foreground/85 hover:text-foreground hover:bg-muted transition-colors ${
                 withLabel ? 'px-3.5 py-2 border border-border bg-card text-xs font-semibold' : 'p-2'
             }`}
             aria-label="Carrito"
@@ -112,8 +142,8 @@ export function StoreHeader({
         ].filter((item) => Boolean(item.url?.trim()));
 
         return (
-            <header className="relative w-full bg-background/90 backdrop-blur-md border-b border-border/70 py-8 px-4">
-                <div className="max-w-3xl mx-auto">
+            <header className="w-full pt-3 px-3 sm:px-6">
+                <div className="max-w-3xl mx-auto rounded-3xl bg-background/85 backdrop-blur-xl border border-border/80 shadow-lg shadow-black/5 px-5 py-6">
                     <div className="flex justify-end items-center gap-2 mb-2">
                         {!isPreview && surfaceTone === 'auto' && <AppearanceToggleDropdown />}
                         {renderCartButton(true)}
@@ -134,9 +164,9 @@ export function StoreHeader({
                         </div>
 
                         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                            {empresa.celular && (
+                            {cleanPhone && (
                                 <a
-                                    href={`https://wa.me/${empresa.celular.replace(/\D/g, '')}`}
+                                    href={`https://wa.me/${cleanPhone}`}
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={(e) => {
@@ -178,19 +208,30 @@ export function StoreHeader({
 
     if (headerStyle === 'centered') {
         return (
-            <header
-                className={`sticky top-0 z-30 w-full bg-background/95 backdrop-blur-md transition-shadow duration-200 border-b border-border/80 ${
-                    scrolled ? 'shadow-xs' : ''
-                }`}
-            >
-                <div className="max-w-7xl px-4 md:px-8 mx-auto h-16 grid grid-cols-3 items-center gap-3">
-                    <nav className="hidden lg:flex items-center gap-5">
-                        {navItems.slice(0, 4).map((item) => (
+            <header className="sticky top-3 z-30 w-full px-3 sm:px-6 pointer-events-none">
+                <div
+                    className={`pointer-events-auto max-w-6xl mx-auto h-14 px-4 sm:px-6 rounded-full bg-background/85 backdrop-blur-xl border border-border/80 grid grid-cols-3 items-center gap-3 transition-shadow duration-200 ${
+                        scrolled ? 'shadow-xl shadow-black/10' : 'shadow-md shadow-black/5'
+                    }`}
+                >
+                    <nav className="hidden lg:flex items-center gap-1">
+                        {navItems.slice(0, 3).map((item) => (
                             <a
-                                key={item.href}
+                                key={item.label}
                                 href={item.href}
-                                onClick={(e) => handleNavClick(e, item.href)}
-                                className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                                target={item.kind === 'external' ? '_blank' : undefined}
+                                rel={item.kind === 'external' ? 'noreferrer' : undefined}
+                                onClick={(e) => handleNavClick(e, item)}
+                                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                                    item.kind === 'offers' && onlyOffersActive
+                                        ? 'text-white font-semibold'
+                                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/70'
+                                }`}
+                                style={
+                                    item.kind === 'offers' && onlyOffersActive
+                                        ? { backgroundColor: accentHex }
+                                        : undefined
+                                }
                             >
                                 {item.label}
                             </a>
@@ -200,16 +241,16 @@ export function StoreHeader({
 
                     <a
                         href="#top"
-                        onClick={(e) => handleNavClick(e, '#top')}
-                        className="flex items-center justify-center gap-2.5 shrink-0"
+                        onClick={(e) => handleNavClick(e, navItems[0])}
+                        className="flex items-center justify-center gap-2 shrink-0"
                     >
-                        {renderLogo()}
-                        <span className="font-bold text-sm sm:text-base tracking-tight text-foreground truncate">
+                        {renderLogo('h-8 w-8')}
+                        <span className="font-bold text-sm tracking-tight text-foreground truncate">
                             {empresa.nombre_empresa || 'Mi Tienda'}
                         </span>
                     </a>
 
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-1.5">
                         {!isPreview && surfaceTone === 'auto' && <AppearanceToggleDropdown />}
                         {renderCartButton()}
                     </div>
@@ -220,18 +261,18 @@ export function StoreHeader({
 
     if (headerStyle === 'search') {
         return (
-            <header
-                className={`sticky top-0 z-30 w-full bg-background/95 backdrop-blur-md transition-shadow duration-200 border-b border-border/80 ${
-                    scrolled ? 'shadow-xs' : ''
-                }`}
-            >
-                <div className="max-w-7xl px-4 md:px-8 mx-auto h-16 flex items-center justify-between gap-4">
+            <header className="sticky top-3 z-30 w-full px-3 sm:px-6 pointer-events-none">
+                <div
+                    className={`pointer-events-auto max-w-6xl mx-auto h-14 px-3.5 sm:px-5 rounded-full bg-background/85 backdrop-blur-xl border border-border/80 flex items-center justify-between gap-3 transition-shadow duration-200 ${
+                        scrolled ? 'shadow-xl shadow-black/10' : 'shadow-md shadow-black/5'
+                    }`}
+                >
                     <a
                         href="#top"
-                        onClick={(e) => handleNavClick(e, '#top')}
-                        className="flex items-center gap-2.5 shrink-0"
+                        onClick={(e) => handleNavClick(e, navItems[0])}
+                        className="flex items-center gap-2 shrink-0"
                     >
-                        {renderLogo()}
+                        {renderLogo('h-8 w-8')}
                         <span className="font-bold text-sm tracking-tight text-foreground hidden sm:inline">
                             {empresa.nombre_empresa || 'Mi Tienda'}
                         </span>
@@ -257,7 +298,7 @@ export function StoreHeader({
                         )}
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                         {!isPreview && surfaceTone === 'auto' && <AppearanceToggleDropdown />}
                         {renderCartButton(true)}
                     </div>
@@ -267,39 +308,54 @@ export function StoreHeader({
     }
 
     return (
-        <header
-            className={`sticky top-0 z-30 w-full bg-background/95 backdrop-blur-md transition-shadow duration-200 border-b border-border/80 ${
-                scrolled ? 'shadow-xs' : ''
-            }`}
-        >
-            <div className="max-w-7xl px-4 md:px-8 mx-auto h-16 flex items-center justify-between gap-4">
+        <header className="sticky top-3 z-30 w-full px-3 sm:px-6 pointer-events-none">
+            <div
+                className={`pointer-events-auto max-w-6xl mx-auto h-14 px-3.5 sm:px-5 rounded-full bg-background/85 backdrop-blur-xl border border-border/80 flex items-center justify-between gap-4 transition-shadow duration-200 ${
+                    scrolled ? 'shadow-xl shadow-black/10' : 'shadow-md shadow-black/5'
+                }`}
+            >
                 <a
                     href="#top"
-                    onClick={(e) => handleNavClick(e, '#top')}
+                    onClick={(e) => handleNavClick(e, navItems[0])}
                     className="flex items-center gap-2.5 shrink-0"
                 >
-                    {renderLogo()}
-                    <span className="font-bold text-sm tracking-tight text-foreground hidden sm:inline">
+                    {renderLogo('h-8 w-8')}
+                    <span className="font-bold text-sm tracking-tight text-foreground truncate max-w-[140px] sm:max-w-none">
                         {empresa.nombre_empresa || 'Mi Tienda'}
                     </span>
                 </a>
 
-                <nav className="hidden lg:flex items-center gap-7">
-                    {navItems.map((item) => (
-                        <a
-                            key={item.href}
-                            href={item.href}
-                            onClick={(e) => handleNavClick(e, item.href)}
-                            className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                            {item.label}
-                        </a>
-                    ))}
+                <nav className="hidden lg:flex items-center gap-1 bg-muted/50 rounded-full p-1">
+                    {navItems.map((item) => {
+                        const isOfferChip = item.kind === 'offers';
+                        return (
+                            <a
+                                key={item.label}
+                                href={item.href}
+                                target={item.kind === 'external' ? '_blank' : undefined}
+                                rel={item.kind === 'external' ? 'noreferrer' : undefined}
+                                onClick={(e) => handleNavClick(e, item)}
+                                className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                                    isOfferChip && onlyOffersActive
+                                        ? 'text-white shadow-xs'
+                                        : 'text-muted-foreground hover:text-foreground hover:bg-background/80'
+                                }`}
+                                style={
+                                    isOfferChip && onlyOffersActive
+                                        ? { backgroundColor: accentHex }
+                                        : undefined
+                                }
+                            >
+                                {isOfferChip && <Tag className="h-3 w-3" />}
+                                <span>{item.label}</span>
+                            </a>
+                        );
+                    })}
                 </nav>
 
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     {searchOpen && !isPreview ? (
-                        <div className="relative flex items-center w-44 sm:w-56">
+                        <div className="relative flex items-center w-40 sm:w-52">
                             <Search className="absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
                             <Input
                                 value={searchQuery}

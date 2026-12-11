@@ -49,7 +49,7 @@ export const STOREFRONT_TEMPLATES: StorefrontTemplateDefinition[] = [
         layout_vista: 'grid',
         design: {
             customAccentHex: '',
-            headerStyle: 'classic',
+            headerStyle: 'floating',
             heroVariant: 'split',
             catalogVariant: 'tabs',
             cardStyle: 'clean',
@@ -150,7 +150,7 @@ export const STOREFRONT_TEMPLATES: StorefrontTemplateDefinition[] = [
         layout_vista: 'list',
         design: {
             customAccentHex: '',
-            headerStyle: 'classic',
+            headerStyle: 'floating',
             heroVariant: 'compact',
             catalogVariant: 'menu',
             cardStyle: 'bordered',

@@ -1,5 +1,5 @@
 import { Pencil } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 
 import { AnnouncementBar } from '@/components/storefront/AnnouncementBar';
 import { BenefitsBar } from '@/components/storefront/BenefitsBar';
@@ -21,7 +21,7 @@ import {
 import { resolveAccentHex } from '@/lib/theme-config';
 
 export interface PreviewEditTarget {
-    tab: 'plantillas' | 'estilo' | 'contenido' | 'datos';
+    tab: 'plantillas' | 'diseno' | 'info';
     sectionId?: string;
 }
 
@@ -48,9 +48,9 @@ interface StorefrontRendererProps {
 
 const SECTION_EDIT_LABELS: Record<StorefrontSectionType, string> = {
     announcement_bar: 'Barra de Anuncio',
-    hero_banner: 'Banner Principal',
+    hero_banner: 'Portada',
     benefits_bar: 'Beneficios',
-    promo_banner: 'Banner de Colección',
+    promo_banner: 'Banner Promocional',
     product_catalog: 'Catálogo',
     store_info: 'Horarios y Pagos',
 };
@@ -95,6 +95,8 @@ export function StorefrontRenderer({
     onEditTarget,
     isPreview = false,
 }: StorefrontRendererProps) {
+    const [onlyOffers, setOnlyOffers] = useState(false);
+
     const resolvedConfig =
         storefrontConfig && storefrontConfig.sections?.length > 0
             ? storefrontConfig
@@ -102,6 +104,13 @@ export function StorefrontRenderer({
 
     const design = resolvedConfig.design || {};
     const effectiveAccentHex = resolveAccentHex(empresa.tema_color, design) || accentHex;
+
+    const hasOffers = productos.some(
+        (p) =>
+            p.precio_anterior !== null &&
+            p.precio_anterior !== undefined &&
+            Number(p.precio_anterior) > Number(p.precio),
+    );
 
     const announcementSection = resolvedConfig.sections.find(
         (s) => s.type === 'announcement_bar' && s.visible,
@@ -208,10 +217,6 @@ export function StorefrontRenderer({
                         subtitle={props.subtitle as string | undefined}
                         ctaText={props.ctaText as string | undefined}
                         imageUrl={props.imageUrl as string | undefined}
-                        pill1={props.pill1 as string | undefined}
-                        pill2={props.pill2 as string | undefined}
-                        pill3={props.pill3 as string | undefined}
-                        pill4={props.pill4 as string | undefined}
                         hideText={Boolean(props.hideText)}
                         imageFit={(props.imageFit as 'cover' | 'contain') || 'cover'}
                         imagePosition={(props.imagePosition as 'center' | 'top' | 'bottom') || 'center'}
@@ -241,6 +246,8 @@ export function StorefrontRenderer({
                         onSearchChange={onSearchChange}
                         selectedTallaFilter={selectedTallaFilter}
                         onTallaFilterChange={onTallaFilterChange}
+                        onlyOffers={onlyOffers}
+                        onOnlyOffersChange={setOnlyOffers}
                         accentHex={effectiveAccentHex}
                         recentlyAddedId={recentlyAddedId}
                         onOpenQuickView={onOpenQuickView}
@@ -256,7 +263,7 @@ export function StorefrontRenderer({
 
         return wrapEditable(
             SECTION_EDIT_LABELS[section.type] || 'Sección',
-            { tab: 'contenido', sectionId: section.id },
+            { tab: 'info', sectionId: section.id },
             node,
             section.id,
         );
@@ -278,7 +285,7 @@ export function StorefrontRenderer({
             {announcementSection &&
                 wrapEditable(
                     'Barra de Anuncio',
-                    { tab: 'contenido', sectionId: announcementSection.id },
+                    { tab: 'info', sectionId: announcementSection.id },
                     <AnnouncementBar
                         text={announcementSection.props?.text as string | undefined}
                         ctaText={announcementSection.props?.ctaText as string | undefined}
@@ -288,8 +295,8 @@ export function StorefrontRenderer({
                 )}
 
             {wrapEditable(
-                'Cabecera',
-                { tab: 'contenido' },
+                'Menú Superior',
+                { tab: 'diseno' },
                 <StoreHeader
                     empresa={empresa}
                     accentHex={effectiveAccentHex}
@@ -299,7 +306,10 @@ export function StorefrontRenderer({
                     onSearchChange={onSearchChange}
                     onOpenCart={onOpenCart}
                     visibleSections={visibleSectionTypes}
-                    headerStyle={design.headerStyle || 'classic'}
+                    hasOffers={hasOffers}
+                    onlyOffersActive={onlyOffers}
+                    onSelectOffers={setOnlyOffers}
+                    headerStyle={design.headerStyle || 'floating'}
                     surfaceTone={design.surfaceTone || 'auto'}
                     social={resolvedConfig.social}
                     isPreview={isPreview}
@@ -310,7 +320,7 @@ export function StorefrontRenderer({
 
             {wrapEditable(
                 'Pie y Redes',
-                { tab: 'datos' },
+                { tab: 'info' },
                 <StoreFooter
                     empresa={empresa}
                     social={resolvedConfig.social}

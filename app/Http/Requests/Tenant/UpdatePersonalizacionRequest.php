@@ -27,7 +27,7 @@ class UpdatePersonalizacionRequest extends FormRequest
             'storefront_config.preset' => ['nullable', 'string', 'in:base,minimal,boutique,gastro,bio,tech,luxury'],
             'storefront_config.design' => ['nullable', 'array'],
             'storefront_config.design.customAccentHex' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-            'storefront_config.design.headerStyle' => ['nullable', 'string', 'in:classic,centered,search,bio'],
+            'storefront_config.design.headerStyle' => ['nullable', 'string', 'in:classic,floating,centered,search,bio'],
             'storefront_config.design.heroVariant' => ['nullable', 'string', 'in:overlay,split,centered,compact'],
             'storefront_config.design.catalogVariant' => ['nullable', 'string', 'in:tabs,sidebar,menu,lookbook'],
             'storefront_config.design.cardStyle' => ['nullable', 'string', 'in:clean,bordered,elevated'],

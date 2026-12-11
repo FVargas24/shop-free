@@ -32,10 +32,13 @@ function TemplateThumbnail({ template }: { template: StorefrontTemplateDefinitio
                     />
                 </div>
             ) : (
-                <div className="flex items-center justify-between">
+                <div
+                    className="flex items-center justify-between rounded-full px-2 py-1 border border-black/10 dark:border-white/10"
+                    style={{ backgroundColor: surfaceHex }}
+                >
                     <div className="flex items-center gap-1">
                         <span
-                            className="h-2.5 w-2.5 rounded-sm"
+                            className="h-2.5 w-2.5 rounded-full"
                             style={{ backgroundColor: accentHex }}
                         />
                         <span
@@ -45,7 +48,7 @@ function TemplateThumbnail({ template }: { template: StorefrontTemplateDefinitio
                     </div>
                     {layoutType === 'tech' && (
                         <span
-                            className="h-2 w-12 rounded-full opacity-25"
+                            className="h-2 w-10 rounded-full opacity-25"
                             style={{ backgroundColor: template.previewMeta.textHex }}
                         />
                     )}

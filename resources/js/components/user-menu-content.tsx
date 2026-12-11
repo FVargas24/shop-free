@@ -10,8 +10,8 @@ interface UserMenuContentProps {
 }
 
 export function UserMenuContent({ user }: UserMenuContentProps) {
-    const { tenant } = usePage().props as any;
-    const slug = tenant?.slug || '';
+    const { tenant, auth } = usePage().props as any;
+    const slug = tenant?.slug || auth?.user?.empresa?.slug || '';
     const cleanup = useMobileNavigation();
 
     return (
@@ -22,9 +22,33 @@ export function UserMenuContent({ user }: UserMenuContentProps) {
                 </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            {slug && (
+                <>
+                    <DropdownMenuGroup>
+                        <DropdownMenuItem asChild>
+                            <Link
+                                className="flex items-center w-full cursor-pointer"
+                                href={route('profile.edit', { empresa: slug })}
+                                prefetch
+                                onClick={cleanup}
+                            >
+                                <Settings className="mr-2 h-4 w-4" />
+                                Configuración
+                            </Link>
+                        </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                </>
+            )}
             <DropdownMenuItem asChild>
-                <Link className="block w-full" method="post" href={route('logout', { empresa: slug })} as="button" onClick={cleanup}>
-                    <LogOut className="mr-2" />
+                <Link
+                    className="flex items-center w-full cursor-pointer"
+                    method="post"
+                    href={route('logout', { empresa: slug })}
+                    as="button"
+                    onClick={cleanup}
+                >
+                    <LogOut className="mr-2 h-4 w-4" />
                     Cerrar Sesión
                 </Link>
             </DropdownMenuItem>
