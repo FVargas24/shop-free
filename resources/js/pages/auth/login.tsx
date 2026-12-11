@@ -75,7 +75,13 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             <Label htmlFor="password" className="text-xs font-bold text-foreground flex items-center gap-1.5">
                                 <Lock className="h-3.5 w-3.5 text-sky-500" /> Contraseña
                             </Label>
-                        
+                            <Link
+                                href={route('password.request')}
+                                className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+                                tabIndex={5}
+                            >
+                                ¿Olvidaste tu contraseña?
+                            </Link>
                         </div>
                         <div className="relative">
                             <Input
