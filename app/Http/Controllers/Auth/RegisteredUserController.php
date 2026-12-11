@@ -37,8 +37,16 @@ class RegisteredUserController extends Controller
     /**
      * Show the registration page.
      */
-    public function create(Request $request): Response
+    public function create(Request $request): Response|RedirectResponse
     {
+        if (Auth::check() && ! $request->session()->has('generated_password')) {
+            $slug = Auth::user()->empresa?->slug;
+
+            return $slug
+                ? to_route('dashboard', ['empresa' => $slug])
+                : redirect('/');
+        }
+
         return Inertia::render('auth/register', [
             'generatedPassword' => $request->session()->get('generated_password'),
             'registeredEmail' => $request->session()->get('registered_email'),
@@ -106,10 +114,12 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
+        Auth::login($user);
+
         return back()->with([
             'generated_password' => $generatedPassword,
             'registered_email' => $user->email,
-            'dashboard_url' => route('login'),
+            'dashboard_url' => route('dashboard', ['empresa' => $empresa->slug]),
         ]);
     }
 

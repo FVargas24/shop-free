@@ -18,10 +18,11 @@ test('new users can register without password and receive generated password', f
         'tipo' => 'Moda',
     ]);
 
-    $this->assertGuest();
+    $this->assertAuthenticated();
     $response->assertSessionHasNoErrors();
     $response->assertSessionHas('generated_password');
     $response->assertSessionHas('registered_email', 'test@example.com');
+    $response->assertSessionHas('dashboard_url');
 
     $generatedPassword = session('generated_password');
     $user = User::where('email', 'test@example.com')->firstOrFail();
@@ -29,10 +30,6 @@ test('new users can register without password and receive generated password', f
     expect($generatedPassword)->toStartWith('SF-');
     expect(Hash::check($generatedPassword, $user->password))->toBeTrue();
 
-    // Verificar que puede iniciar sesión con la contraseña generada
-    $this->post('/login', [
-        'email' => 'test@example.com',
-        'password' => $generatedPassword,
-    ])->assertRedirect();
-    $this->assertAuthenticatedAs($user);
+    // Verificar que al recargar /register con la sesión flash muestra la pantalla sin redirigir
+    $this->get('/register')->assertOk();
 });

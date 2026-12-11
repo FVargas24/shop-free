@@ -732,7 +732,7 @@ export default function Register({
                         </div>
 
                         <Button asChild className="w-full h-11 rounded-xl font-bold text-xs">
-                            <Link href={dashboardUrl || route('login')}>Ir a Iniciar Sesión</Link>
+                            <Link href={dashboardUrl || '/'}>Ir directo a mi Dashboard</Link>
                         </Button>
                     </div>
                 </DialogContent>
