@@ -2,17 +2,17 @@ import { Head, useForm, Link } from '@inertiajs/react';
 import { 
     LoaderCircle, 
     Building2, 
+    Camera,
     User, 
     Mail, 
-    Lock, 
     Phone, 
     Briefcase, 
     ChevronRight, 
     ChevronLeft, 
     CheckCircle2, 
     Check, 
+    Copy,
     Eye,
-    EyeOff,
     Loader2
 } from 'lucide-react';
 import { FormEventHandler, useState, useEffect } from 'react';
@@ -30,12 +30,16 @@ import { toast } from 'sonner';
 interface RegisterForm {
     name: string;
     email: string;
-    password: string;
-    password_confirmation: string;
     nombre_empresa: string;
     celular: string;
     tipo: string;
     [key: string]: any;
+}
+
+interface RegisterProps {
+    generatedPassword?: string | null;
+    registeredEmail?: string | null;
+    dashboardUrl?: string | null;
 }
 
 interface CountryConfig {
@@ -75,12 +79,14 @@ const businessTypes = [
     'Otro Emprendimiento',
 ];
 
-export default function Register() {
+export default function Register({
+    generatedPassword = null,
+    registeredEmail = null,
+    dashboardUrl = null,
+}: RegisterProps) {
     const [step, setStep] = useState(1);
-    const [isSuccessOpen, setIsSuccessOpen] = useState(false);
+    const [copiedPassword, setCopiedPassword] = useState(false);
     const [isSimulatingLoad, setIsSimulatingLoad] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
-    const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
 
     // Selector de país y celular
     const [selectedCountry, setSelectedCountry] = useState<CountryConfig>(COUNTRIES[0]);
@@ -89,11 +95,9 @@ export default function Register() {
     const [phoneRaw, setPhoneRaw] = useState('');
     const [phoneError, setPhoneError] = useState<string | null>(null);
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm<RegisterForm>({
+    const { data, setData, post, processing, errors, clearErrors } = useForm<RegisterForm>({
         name: '',
         email: '',
-        password: '',
-        password_confirmation: '',
         nombre_empresa: '',
         celular: '',
         tipo: '',
@@ -177,9 +181,8 @@ export default function Register() {
                 return false;
             }
         } else if (currentStep === 2) {
-            if (!data.name.trim() || !data.email.trim() || !data.password || !data.password_confirmation) return false;
+            if (!data.name.trim() || !data.email.trim()) return false;
             if (emailTakenError) return false;
-            if (data.password !== data.password_confirmation) return false;
         }
         return true;
     };
@@ -241,12 +244,8 @@ export default function Register() {
 
         setIsSimulatingLoad(true);
         post(route('register'), {
-            onFinish: () => {
-                reset('password', 'password_confirmation');
-            },
             onSuccess: () => {
                 setIsSimulatingLoad(false);
-                setIsSuccessOpen(true);
             },
             onError: (errs) => {
                 setIsSimulatingLoad(false);
@@ -264,12 +263,6 @@ export default function Register() {
                         duration: 5000,
                     });
                     setStep(1);
-                } else if (errs.password) {
-                    toast.error('Problema con la contraseña', {
-                        description: errs.password,
-                        duration: 4000,
-                    });
-                    setStep(2);
                 } else if (errs.celular) {
                     toast.error('Número de celular inválido', {
                         description: errs.celular,
@@ -561,67 +554,9 @@ export default function Register() {
                             )}
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="password" title="Mínimo 8 caracteres" className="flex items-center gap-1.5 font-bold text-xs text-foreground">
-                                    <Lock className="h-4 w-4 text-sky-600" /> Contraseña *
-                                </Label>
-                                <div className="relative">
-                                    <Input
-                                        id="password"
-                                        type={showPassword ? 'text' : 'password'}
-                                        required
-                                        value={data.password}
-                                        onChange={(e) => setData('password', e.target.value)}
-                                        disabled={processing}
-                                        placeholder="••••••••"
-                                        className="h-11 rounded-xl text-xs pr-9 shadow-2xs"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-                                        tabIndex={-1}
-                                        title={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
-                                    >
-                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                    </button>
-                                </div>
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-1.5">
-                                <Label htmlFor="password_confirmation" className="flex items-center gap-1.5 font-bold text-xs text-foreground">
-                                    <Lock className="h-4 w-4 text-sky-600" /> Confirmar *
-                                </Label>
-                                <div className="relative">
-                                    <Input
-                                        id="password_confirmation"
-                                        type={showPasswordConfirm ? 'text' : 'password'}
-                                        required
-                                        value={data.password_confirmation}
-                                        onChange={(e) => setData('password_confirmation', e.target.value)}
-                                        disabled={processing}
-                                        placeholder="••••••••"
-                                        className="h-11 rounded-xl text-xs pr-9 shadow-2xs"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1"
-                                        tabIndex={-1}
-                                        title={showPasswordConfirm ? "Ocultar confirmación" : "Ver confirmación"}
-                                    >
-                                        {showPasswordConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                    </button>
-                                </div>
-                                <InputError message={errors.password_confirmation} />
-                            </div>
+                        <div className="rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-900 p-3 text-xs text-sky-900 dark:text-sky-200">
+                            No necesitas inventar una contraseña: al finalizar, nuestro sistema generará una clave segura para ti.
                         </div>
-
-                        {data.password && data.password_confirmation && data.password !== data.password_confirmation && (
-                            <p className="text-[11px] text-destructive font-medium">Las contraseñas no coinciden.</p>
-                        )}
 
                         <div className="grid grid-cols-2 gap-3 mt-2">
                             <Button type="button" onClick={prevStep} variant="outline" className="h-11 rounded-xl text-xs font-bold" disabled={isCheckingAvailability}>
@@ -630,7 +565,7 @@ export default function Register() {
                             <Button 
                                 type="button" 
                                 onClick={nextStep} 
-                                disabled={isCheckingAvailability || !data.name.trim() || !data.email.trim() || !!emailTakenError || !data.password || data.password.length < 8 || data.password !== data.password_confirmation}
+                                disabled={isCheckingAvailability || !data.name.trim() || !data.email.trim() || !!emailTakenError}
                                 className="h-11 rounded-xl font-bold text-xs bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 shadow-md shadow-sky-600/20"
                             >
                                 {isCheckingAvailability ? (
@@ -728,23 +663,72 @@ export default function Register() {
                 </div>
             </form>
 
-            {/* Success Congratulation Modal */}
-            <Dialog open={isSuccessOpen} onOpenChange={setIsSuccessOpen}>
-                <DialogContent className="sm:max-w-md text-center py-16 rounded-[2.5rem] border-none shadow-2xl">
-                    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-green-50 dark:bg-green-900/20 mb-8 border border-green-100 dark:border-green-900/50">
-                        <CheckCircle2 className="h-12 w-12 text-green-600 dark:text-green-400 animate-in zoom-in spin-in-90 duration-500" />
+            {/* Modal con contraseña generada para sacar captura */}
+            <Dialog open={Boolean(generatedPassword)}>
+                <DialogContent className="sm:max-w-md text-center p-6 sm:p-8 rounded-3xl border shadow-2xl">
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/50 mb-3 border border-emerald-200 dark:border-emerald-900">
+                        <CheckCircle2 className="h-9 w-9 text-emerald-600 dark:text-emerald-400" />
                     </div>
-                    <DialogHeader className="space-y-4">
-                        <DialogTitle className="text-4xl font-black tracking-tight text-zinc-900 dark:text-white">¡Felicidades!</DialogTitle>
-                        <DialogDescription className="text-lg text-muted-foreground px-4">
-                            Tu cuenta ha sido creada exitosamente. Estamos preparándolo todo para que comiences a gestionar tu negocio.
+                    <DialogHeader className="space-y-2">
+                        <DialogTitle className="text-2xl font-black tracking-tight text-foreground">
+                            ¡Tu Tienda está Lista!
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-muted-foreground">
+                            Cuenta creada para <strong>{registeredEmail}</strong>.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="mt-10 px-8">
-                        <div className="flex items-center justify-center gap-3 text-primary font-bold">
-                            <LoaderCircle className="h-5 w-5 animate-spin" />
-                            <span>Redirigiendo a tu panel...</span>
+
+                    <div className="mt-4 space-y-4 text-left">
+                        <div className="rounded-2xl border-2 border-amber-300 dark:border-amber-700 bg-amber-50/80 dark:bg-amber-950/30 p-3.5 space-y-1">
+                            <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-xs">
+                                <Camera className="h-4 w-4 shrink-0" />
+                                <span>¡Saca captura de pantalla ahora!</span>
+                            </div>
+                            <p className="text-[11px] text-amber-900/80 dark:text-amber-200/80">
+                                Esta es tu contraseña de acceso. Guárdala antes de entrar a tu panel.
+                            </p>
                         </div>
+
+                        <div className="rounded-2xl border border-border bg-muted/40 p-4 text-center space-y-2.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                                Tu contraseña
+                            </span>
+                            <div className="text-2xl font-mono font-black tracking-wider text-foreground select-all">
+                                {generatedPassword}
+                            </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={async () => {
+                                    if (!generatedPassword) return;
+                                    try {
+                                        await navigator.clipboard.writeText(generatedPassword);
+                                        setCopiedPassword(true);
+                                        toast.success('Contraseña copiada');
+                                        setTimeout(() => setCopiedPassword(false), 2500);
+                                    } catch {
+                                        toast.error('No se pudo copiar automáticamente. Tómale captura.');
+                                    }
+                                }}
+                                className="w-full h-9 rounded-xl text-xs font-bold gap-2"
+                            >
+                                {copiedPassword ? (
+                                    <>
+                                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                        <span>¡Copiada!</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Copy className="h-3.5 w-3.5" />
+                                        <span>Copiar contraseña</span>
+                                    </>
+                                )}
+                            </Button>
+                        </div>
+
+                        <Button asChild className="w-full h-11 rounded-xl font-bold text-xs">
+                            <Link href={dashboardUrl || '/'}>Ir a mi Panel de Tienda</Link>
+                        </Button>
                     </div>
                 </DialogContent>
             </Dialog>

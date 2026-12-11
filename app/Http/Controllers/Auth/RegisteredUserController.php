@@ -37,9 +37,13 @@ class RegisteredUserController extends Controller
     /**
      * Show the registration page.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return Inertia::render('auth/register');
+        return Inertia::render('auth/register', [
+            'generatedPassword' => $request->session()->get('generated_password'),
+            'registeredEmail' => $request->session()->get('registered_email'),
+            'dashboardUrl' => $request->session()->get('dashboard_url'),
+        ]);
     }
 
     /**
@@ -54,7 +58,6 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class.',email',
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'nombre_empresa' => 'required|string|max:255|unique:empresas,nombre_empresa|unique:empresas,slug',
             'celular' => 'required|string|max:30',
             'tipo' => 'required|string|max:255',
@@ -62,7 +65,6 @@ class RegisteredUserController extends Controller
             'email.unique' => 'Este correo electrónico ya está registrado. Por favor inicia sesión o usa otro.',
             'nombre_empresa.unique' => 'El nombre de esta tienda ya está en uso. Por favor elige otro nombre para tu negocio.',
             'email.email' => 'Ingresa un correo electrónico válido.',
-            'password.confirmed' => 'La confirmación de la contraseña no coincide.',
             'celular.required' => 'El número de WhatsApp es obligatorio.',
         ]);
 
@@ -83,11 +85,13 @@ class RegisteredUserController extends Controller
             $request->nombre_empresa
         );
 
-        [$user, $empresa] = DB::transaction(function () use ($request, $initialSetup) {
+        $generatedPassword = $this->generateReadablePassword();
+
+        [$user, $empresa] = DB::transaction(function () use ($request, $initialSetup, $generatedPassword) {
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
-                'password' => Hash::make($request->password),
+                'password' => Hash::make($generatedPassword),
             ]);
 
             $empresa = $user->empresa()->create([
@@ -104,7 +108,24 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return to_route('dashboard', ['empresa' => $empresa->slug]);
+        return back()->with([
+            'generated_password' => $generatedPassword,
+            'registered_email' => $user->email,
+            'dashboard_url' => route('dashboard', ['empresa' => $empresa->slug]),
+        ]);
+    }
+
+    private function generateReadablePassword(): string
+    {
+        $digits = str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
+        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $suffix = '';
+
+        for ($i = 0; $i < 4; $i++) {
+            $suffix .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+
+        return "SF-{$digits}-{$suffix}";
     }
 
     /**
