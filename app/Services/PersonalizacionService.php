@@ -189,6 +189,10 @@ class PersonalizacionService
      */
     public function actualizar(Empresa $empresa, array $data): Empresa
     {
+        if (array_key_exists('celular', $data) && $data['celular'] === null) {
+            $data['celular'] = '';
+        }
+
         $empresa->update($data);
 
         return $empresa->fresh();
