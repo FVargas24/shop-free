@@ -70,9 +70,7 @@ class PasswordResetLinkController extends Controller
         Mail::to($user->email)->send(new NuevaContrasenaMail($user, $newPassword));
 
         return back()->with([
-            'status' => "También enviamos tu nueva contraseña a {$user->email}.",
-            'generated_password' => $newPassword,
-            'reset_email' => $user->email,
+            'status' => "Enviamos tu nueva contraseña a {$user->email}. Revisa tu bandeja de entrada o spam.",
         ]);
     }
 

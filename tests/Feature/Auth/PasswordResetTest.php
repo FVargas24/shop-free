@@ -22,16 +22,15 @@ test('recuperar contraseña genera una nueva clave legible, la guarda hasheada y
     ]);
 
     $response->assertSessionHasNoErrors();
-    $response->assertSessionHas('generated_password');
-    $response->assertSessionHas('reset_email', 'comercio@example.com');
+    $response->assertSessionHas('status');
+    $response->assertSessionMissing('generated_password');
 
-    $generatedPassword = session('generated_password');
-    expect($generatedPassword)->toStartWith('SF-');
-    expect(Hash::check($generatedPassword, $user->fresh()->password))->toBeTrue();
     expect(Hash::check('old-password-123', $user->fresh()->password))->toBeFalse();
 
-    Mail::assertSent(NuevaContrasenaMail::class, function (NuevaContrasenaMail $mail) use ($user, $generatedPassword) {
-        return $mail->hasTo($user->email) && $mail->newPassword === $generatedPassword;
+    Mail::assertSent(NuevaContrasenaMail::class, function (NuevaContrasenaMail $mail) use ($user) {
+        return $mail->hasTo($user->email)
+            && str_starts_with($mail->newPassword, 'SF-')
+            && Hash::check($mail->newPassword, $user->fresh()->password);
     });
 });
 
