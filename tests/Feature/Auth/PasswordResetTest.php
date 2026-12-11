@@ -1,60 +1,34 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Hash;
 
-test('reset password link screen can be rendered', function () {
-    $response = $this->get('/forgot-password');
-
-    $response->assertStatus(200);
+test('pantalla de recuperar contraseña se renderiza correctamente', function () {
+    $this->get(route('password.request'))->assertOk();
 });
 
-test('reset password link can be requested', function () {
-    Notification::fake();
+test('recuperar contraseña genera una nueva clave legible y la guarda hasheada', function () {
+    $user = User::factory()->create([
+        'email' => 'comercio@example.com',
+        'password' => Hash::make('old-password-123'),
+    ]);
 
-    $user = User::factory()->create();
+    $response = $this->post(route('password.email'), [
+        'email' => 'comercio@example.com',
+    ]);
 
-    $this->post('/forgot-password', ['email' => $user->email]);
+    $response->assertSessionHasNoErrors();
+    $response->assertSessionHas('generated_password');
+    $response->assertSessionHas('reset_email', 'comercio@example.com');
 
-    Notification::assertSentTo($user, ResetPassword::class);
+    $generatedPassword = session('generated_password');
+    expect($generatedPassword)->toStartWith('SF-');
+    expect(Hash::check($generatedPassword, $user->fresh()->password))->toBeTrue();
+    expect(Hash::check('old-password-123', $user->fresh()->password))->toBeFalse();
 });
 
-test('reset password screen can be rendered', function () {
-    Notification::fake();
-
-    $user = User::factory()->create();
-
-    $this->post('/forgot-password', ['email' => $user->email]);
-
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-        $response = $this->get('/reset-password/'.$notification->token);
-
-        $response->assertStatus(200);
-
-        return true;
-    });
-});
-
-test('password can be reset with valid token', function () {
-    Notification::fake();
-
-    $user = User::factory()->create();
-
-    $this->post('/forgot-password', ['email' => $user->email]);
-
-    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
-        $response = $this->post('/reset-password', [
-            'token' => $notification->token,
-            'email' => $user->email,
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('login'));
-
-        return true;
-    });
+test('recuperar contraseña rechaza correos no registrados', function () {
+    $this->post(route('password.email'), [
+        'email' => 'noexiste@example.com',
+    ])->assertSessionHasErrors(['email']);
 });
