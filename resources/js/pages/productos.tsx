@@ -67,8 +67,8 @@ interface ProductFormData {
 }
 
 export default function Productos({ productos }: Props) {
-    const { tenant } = usePage().props as any;
-    const slug = tenant?.slug || '';
+    const { tenant, auth } = usePage().props as any;
+    const slug = tenant?.slug || auth?.user?.empresa?.slug || '';
 
     const breadcrumbs: BreadcrumbItem[] = [
         {
