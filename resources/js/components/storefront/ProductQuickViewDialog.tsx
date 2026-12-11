@@ -38,6 +38,19 @@ export function ProductQuickViewDialog({
         product && product.stock !== null ? Math.max(0, product.stock - inCartQuantity) : null;
     const canIncrease = remainingStock === null || quantity < remainingStock;
     const cannotAdd = isOutOfStock || (remainingStock !== null && remainingStock <= 0);
+    const hasDiscount =
+        product &&
+        product.precio_anterior !== null &&
+        product.precio_anterior !== undefined &&
+        Number(product.precio_anterior) > Number(product.precio);
+    const discountPercent =
+        hasDiscount && product
+            ? Math.round(
+                  ((Number(product.precio_anterior) - Number(product.precio)) /
+                      Number(product.precio_anterior)) *
+                      100,
+              )
+            : 0;
     return (
         <Dialog open={!!product} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-[680px] p-0 overflow-hidden rounded-2xl">
@@ -69,15 +82,42 @@ export function ProductQuickViewDialog({
                         <div className="p-6 flex flex-col justify-between gap-5">
                             <div className="space-y-4">
                                 <div>
+                                    {product.categoria && (
+                                        <Badge variant="outline" className="mb-1.5 text-[10px] font-semibold">
+                                            {product.categoria}
+                                        </Badge>
+                                    )}
                                     <DialogTitle className="text-lg font-bold leading-snug">
                                         {product.nombre}
                                     </DialogTitle>
-                                    <div
-                                        className="text-xl font-black mt-1 tabular-nums"
-                                        style={{ color: accentHex }}
-                                    >
-                                        Bs. {Number(product.precio).toFixed(2)}
+                                    <div className="flex items-baseline gap-2.5 mt-1">
+                                        <div
+                                            className="text-xl font-black tabular-nums"
+                                            style={{ color: accentHex }}
+                                        >
+                                            Bs. {Number(product.precio).toFixed(2)}
+                                        </div>
+                                        {hasDiscount && (
+                                            <>
+                                                <span className="text-xs text-muted-foreground line-through tabular-nums">
+                                                    Bs. {Number(product.precio_anterior).toFixed(2)}
+                                                </span>
+                                                {discountPercent > 0 && (
+                                                    <span
+                                                        className="text-[10px] font-bold text-white px-2 py-0.5 rounded-full"
+                                                        style={{ backgroundColor: accentHex }}
+                                                    >
+                                                        -{discountPercent}%
+                                                    </span>
+                                                )}
+                                            </>
+                                        )}
                                     </div>
+                                    {product.descripcion && (
+                                        <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+                                            {product.descripcion}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {product.tallas && product.tallas.length > 0 && (

@@ -1,3 +1,5 @@
+import { type StorefrontDesign } from '@/components/storefront/types';
+
 export interface ColorTheme {
     id: string;
     name: string;
@@ -180,3 +182,12 @@ export const BACKGROUND_THEMES = [
         previewClass: 'bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800'
     }
 ];
+
+export function resolveAccentHex(temaColor?: string, design?: StorefrontDesign | null): string {
+    const custom = design?.customAccentHex?.trim();
+    if (custom && /^#[0-9A-Fa-f]{6}$/.test(custom)) {
+        return custom;
+    }
+
+    return (COLOR_THEMES[temaColor || 'crimson'] || COLOR_THEMES.crimson).bgHex;
+}

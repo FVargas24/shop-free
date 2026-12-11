@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Empresa;
 use App\Models\User;
+use App\Services\PersonalizacionService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,7 +78,12 @@ class RegisteredUserController extends Controller
             ]);
         }
 
-        [$user, $empresa] = DB::transaction(function () use ($request) {
+        $initialSetup = app(PersonalizacionService::class)->initialSetupForBusinessType(
+            $request->tipo,
+            $request->nombre_empresa
+        );
+
+        [$user, $empresa] = DB::transaction(function () use ($request, $initialSetup) {
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
@@ -88,6 +94,7 @@ class RegisteredUserController extends Controller
                 'nombre_empresa' => $request->nombre_empresa,
                 'celular' => $request->celular,
                 'tipo' => $request->tipo,
+                ...$initialSetup,
             ]);
 
             return [$user, $empresa];

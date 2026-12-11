@@ -12,14 +12,19 @@ class Producto extends Model
     protected $fillable = [
         'empresa_id',
         'nombre',
+        'categoria',
+        'descripcion',
         'precio',
+        'precio_anterior',
         'stock',
         'imagen',
         'tallas',
-        'colores'
+        'colores',
     ];
 
     protected $casts = [
+        'precio' => 'float',
+        'precio_anterior' => 'float',
         'tallas' => 'array',
         'colores' => 'array',
     ];

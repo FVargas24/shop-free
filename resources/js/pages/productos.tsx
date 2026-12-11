@@ -25,7 +25,10 @@ interface ColorVariant {
 interface Producto {
     id: number;
     nombre: string;
+    categoria?: string | null;
+    descripcion?: string | null;
     precio: number;
+    precio_anterior?: number | null;
     stock: number | null;
     imagen: string | null;
     tallas?: string[] | null;
@@ -53,7 +56,10 @@ const PRESET_COLORES = [
 interface ProductFormData {
     [key: string]: any;
     nombre: string;
+    categoria: string;
+    descripcion: string;
     precio: string;
+    precio_anterior: string;
     stock: string;
     imagen: File | null;
     tallas: string[];
@@ -75,6 +81,7 @@ export default function Productos({ productos }: Props) {
     const [editingProducto, setEditingProducto] = useState<Producto | null>(null);
     
     // Checks para que la persona decida con total claridad si quiere agregar variantes o no
+    const [habilitarOferta, setHabilitarOferta] = useState(false);
     const [habilitarTallas, setHabilitarTallas] = useState(false);
     const [habilitarColores, setHabilitarColores] = useState(false);
 
@@ -89,12 +96,23 @@ export default function Productos({ productos }: Props) {
 
     const { data, setData, post, processing, reset, errors } = useForm<ProductFormData>({
         nombre: '',
+        categoria: '',
+        descripcion: '',
         precio: '',
+        precio_anterior: '',
         stock: '',
         imagen: null,
         tallas: [],
         colores: [],
     });
+
+    const existingCategories = Array.from(
+        new Set(
+            productos
+                .map((p) => p.categoria?.trim())
+                .filter((cat): cat is string => Boolean(cat)),
+        ),
+    );
 
     const isLimitReached = productos.length >= 6;
 
@@ -108,6 +126,7 @@ export default function Productos({ productos }: Props) {
         setEditingProducto(null);
         reset();
         setPreviewImage(null);
+        setHabilitarOferta(false);
         setHabilitarTallas(false);
         setHabilitarColores(false);
         setCustomTalla('');
@@ -119,13 +138,17 @@ export default function Productos({ productos }: Props) {
         setEditingProducto(prod);
         setData({
             nombre: prod.nombre,
+            categoria: prod.categoria || '',
+            descripcion: prod.descripcion || '',
             precio: String(prod.precio),
+            precio_anterior: prod.precio_anterior ? String(prod.precio_anterior) : '',
             stock: prod.stock !== null ? String(prod.stock) : '',
             imagen: null,
             tallas: prod.tallas || [],
             colores: prod.colores || [],
         });
         setPreviewImage(prod.imagen || null);
+        setHabilitarOferta(!!prod.precio_anterior && prod.precio_anterior > 0);
         setHabilitarTallas(!!prod.tallas && prod.tallas.length > 0);
         setHabilitarColores(!!prod.colores && prod.colores.length > 0);
         setCustomTalla('');
@@ -218,6 +241,7 @@ export default function Productos({ productos }: Props) {
         
         const submitData = {
             ...data,
+            precio_anterior: habilitarOferta && data.precio_anterior ? data.precio_anterior : '',
             tallas: habilitarTallas ? data.tallas : [],
             colores: habilitarColores ? data.colores : [],
         };
@@ -387,6 +411,90 @@ export default function Productos({ productos }: Props) {
                                             className="h-10 text-xs font-mono rounded-xl border-sky-200/80"
                                         />
                                         {errors.stock && <p className="text-xs text-destructive">{errors.stock}</p>}
+                                    </div>
+                                </div>
+
+                                {/* 2B. CATEGORÍA Y DESCRIPCIÓN CORTA */}
+                                <div className="space-y-3 rounded-2xl border border-sky-100 dark:border-sky-950 bg-sky-50/15 dark:bg-sky-950/10 p-3.5">
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="categoria" className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
+                                            Categoría (Opcional)
+                                        </Label>
+                                        <Input
+                                            id="categoria"
+                                            value={data.categoria}
+                                            onChange={(e) => setData('categoria', e.target.value)}
+                                            placeholder="Ej: Poleras, Combos, Postres, Ofertas..."
+                                            maxLength={80}
+                                            className="h-9 text-xs rounded-xl border-sky-200/80"
+                                        />
+                                        {existingCategories.length > 0 && (
+                                            <div className="flex flex-wrap gap-1 pt-0.5">
+                                                {existingCategories.map((cat) => (
+                                                    <button
+                                                        key={cat}
+                                                        type="button"
+                                                        onClick={() => setData('categoria', cat)}
+                                                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
+                                                            data.categoria === cat
+                                                                ? 'bg-blue-600 text-white border-blue-600'
+                                                                : 'bg-background border-sky-200 dark:border-sky-900 text-muted-foreground hover:text-foreground'
+                                                        }`}
+                                                    >
+                                                        {cat}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                        {errors.categoria && <p className="text-xs text-destructive">{errors.categoria}</p>}
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="descripcion" className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
+                                            Descripción Corta (Opcional)
+                                        </Label>
+                                        <textarea
+                                            id="descripcion"
+                                            value={data.descripcion}
+                                            onChange={(e) => setData('descripcion', e.target.value)}
+                                            placeholder="Ej: Incluye papas y bebida / Tela 100% algodón..."
+                                            maxLength={300}
+                                            rows={2}
+                                            className="w-full px-3 py-2 text-xs rounded-xl border border-sky-200/80 dark:border-sky-900 bg-background focus:outline-none focus:ring-2 focus:ring-sky-500/20 resize-none"
+                                        />
+                                        {errors.descripcion && <p className="text-xs text-destructive">{errors.descripcion}</p>}
+                                    </div>
+
+                                    <div className="pt-1 border-t border-sky-100 dark:border-sky-900/50 space-y-2">
+                                        <label className="flex items-center gap-2 cursor-pointer select-none">
+                                            <input
+                                                type="checkbox"
+                                                checked={habilitarOferta}
+                                                onChange={(e) => setHabilitarOferta(e.target.checked)}
+                                                className="h-4 w-4 rounded text-blue-600 focus:ring-sky-500 border-sky-300 cursor-pointer"
+                                            />
+                                            <span className="text-xs font-bold text-foreground">
+                                                ¿Este producto está en oferta?
+                                            </span>
+                                        </label>
+
+                                        {habilitarOferta && (
+                                            <div className="space-y-1">
+                                                <Label htmlFor="precio_anterior" className="text-[11px] font-semibold text-muted-foreground">
+                                                    Precio anterior (Bs.) — se mostrará tachado
+                                                </Label>
+                                                <Input
+                                                    id="precio_anterior"
+                                                    type="number"
+                                                    step="0.01"
+                                                    value={data.precio_anterior}
+                                                    onChange={(e) => setData('precio_anterior', e.target.value)}
+                                                    placeholder="Ej: 120.00"
+                                                    className="h-9 text-xs font-mono rounded-xl border-sky-200/80"
+                                                />
+                                                {errors.precio_anterior && <p className="text-xs text-destructive">{errors.precio_anterior}</p>}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
 
@@ -729,13 +837,30 @@ export default function Productos({ productos }: Props) {
                                 </div>
 
                                 <CardHeader className="p-4 pb-2">
+                                    {producto.categoria && (
+                                        <Badge variant="outline" className="w-fit mb-1 text-[10px] font-semibold">
+                                            {producto.categoria}
+                                        </Badge>
+                                    )}
                                     {/* NOMBRE DEL PRODUCTO EN GRANDE */}
                                     <CardTitle className="text-lg font-black text-foreground tracking-tight line-clamp-1 leading-snug">
                                         {producto.nombre}
                                     </CardTitle>
-                                    <div className="text-xl font-black text-blue-600 dark:text-sky-400 mt-1 font-mono">
-                                        Bs. {Number(producto.precio).toFixed(2)}
+                                    <div className="flex items-baseline gap-2 mt-1">
+                                        <span className="text-xl font-black text-blue-600 dark:text-sky-400 font-mono">
+                                            Bs. {Number(producto.precio).toFixed(2)}
+                                        </span>
+                                        {producto.precio_anterior && Number(producto.precio_anterior) > Number(producto.precio) && (
+                                            <span className="text-xs text-muted-foreground line-through font-mono">
+                                                Bs. {Number(producto.precio_anterior).toFixed(2)}
+                                            </span>
+                                        )}
                                     </div>
+                                    {producto.descripcion && (
+                                        <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
+                                            {producto.descripcion}
+                                        </p>
+                                    )}
                                 </CardHeader>
 
                                 <CardContent className="px-4 pb-3 pt-0 space-y-2">

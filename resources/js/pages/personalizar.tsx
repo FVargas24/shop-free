@@ -1,37 +1,40 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import {
-    Check,
+    ExternalLink,
     Eye,
-    Layers,
     LayoutTemplate,
-    Lock,
     Monitor,
     Palette,
     SlidersHorizontal,
     Smartphone,
     Sparkles,
     Store,
-    Type,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { BackgroundPattern } from '@/components/catalog/background-pattern';
-import { ImageUploadField } from '@/components/personalizar/ImageUploadField';
 import { SectionEditor } from '@/components/personalizar/SectionEditor';
-import { StorefrontRenderer } from '@/components/storefront/StorefrontRenderer';
+import { StoreDataControls } from '@/components/personalizar/StoreDataControls';
+import { StyleControls } from '@/components/personalizar/StyleControls';
+import { TemplateGallery } from '@/components/personalizar/TemplateGallery';
+import {
+    StorefrontRenderer,
+    type PreviewEditTarget,
+} from '@/components/storefront/StorefrontRenderer';
 import {
     createDefaultStorefrontConfig,
     type Empresa,
     type Producto,
     type StorefrontConfig,
+    type StorefrontDesign,
+    type StorefrontPresetId,
 } from '@/components/storefront/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { BACKGROUND_THEMES, COLOR_THEMES, FONT_THEMES } from '@/lib/theme-config';
+import { applyTemplateToStore } from '@/lib/storefront-templates';
+import { FONT_THEMES, resolveAccentHex } from '@/lib/theme-config';
 import { type BreadcrumbItem } from '@/types';
 
 interface Props {
@@ -56,7 +59,10 @@ const SAMPLE_PRODUCTS: Producto[] = [
     {
         id: 1,
         nombre: 'Termo Minimalista 500ml',
+        categoria: 'Accesorios',
+        descripcion: 'Acero inoxidable térmico con doble pared, mantiene frío o calor 12h.',
         precio: 85,
+        precio_anterior: 110,
         stock: 12,
         imagen: null,
         tallas: ['500ml'],
@@ -68,6 +74,8 @@ const SAMPLE_PRODUCTS: Producto[] = [
     {
         id: 2,
         nombre: 'Organizador de Escritorio',
+        categoria: 'Hogar',
+        descripcion: 'Diseño modular compacto para mantener tu espacio limpio y ordenado.',
         precio: 120,
         stock: 6,
         imagen: null,
@@ -77,6 +85,8 @@ const SAMPLE_PRODUCTS: Producto[] = [
     {
         id: 3,
         nombre: 'Peluche Suave Colección',
+        categoria: 'Regalos',
+        descripcion: 'Edición especial ultra suave, ideal para obsequiar.',
         precio: 95,
         stock: 8,
         imagen: null,
@@ -86,6 +96,8 @@ const SAMPLE_PRODUCTS: Producto[] = [
     {
         id: 4,
         nombre: 'Set de Cuadernos Pastel',
+        categoria: 'Accesorios',
+        descripcion: 'Pack de 3 cuadernos A5 con hojas punteadas de 100g.',
         precio: 45,
         stock: 20,
         imagen: null,
@@ -105,7 +117,8 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
         },
     ];
 
-    const [activeTab, setActiveTab] = useState<'secciones' | 'apariencia' | 'tienda'>('secciones');
+    const [activeTab, setActiveTab] = useState<'plantillas' | 'estilo' | 'contenido' | 'datos'>('plantillas');
+    const [focusedSectionId, setFocusedSectionId] = useState<string | null>(null);
     const [previewDevice, setPreviewDevice] = useState<'mobile' | 'desktop'>('desktop');
     const previewContainerRef = useRef<HTMLDivElement>(null);
     const [desktopScale, setDesktopScale] = useState(1);
@@ -141,11 +154,53 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
         storefront_config: initialConfig,
     });
 
+    const updateDesign = (patchDesign: Partial<StorefrontDesign>) => {
+        setData((prev) => ({
+            ...prev,
+            storefront_config: {
+                ...prev.storefront_config,
+                design: {
+                    ...prev.storefront_config.design,
+                    ...patchDesign,
+                },
+            },
+        }));
+    };
+
+    const handleSelectTemplate = (templateId: StorefrontPresetId) => {
+        const applied = applyTemplateToStore(
+            templateId,
+            data.storefront_config,
+            empresa.nombre_empresa,
+            data.descripcion,
+        );
+
+        setData((prev) => ({
+            ...prev,
+            tema_color: applied.tema_color,
+            tipografia: applied.tipografia,
+            fondo_estilo: applied.fondo_estilo,
+            layout_vista: applied.layout_vista,
+            storefront_config: applied.storefront_config,
+        }));
+
+        toast.success('Plantilla aplicada en vista previa', {
+            description: 'Presiona "Guardar y Publicar" para que la vean tus clientes.',
+        });
+    };
+
+    const handlePreviewEditTarget = (target: PreviewEditTarget) => {
+        setActiveTab(target.tab);
+        if (target.sectionId) {
+            setFocusedSectionId(target.sectionId);
+        }
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         patch(route('personalizar.update', { empresa: slug }), {
             preserveScroll: true,
-            onSuccess: () => toast.success('Diseño actualizado correctamente'),
+            onSuccess: () => toast.success('Diseño actualizado y publicado correctamente'),
             onError: (errs) => {
                 const firstKey = Object.keys(errs)[0];
                 toast.error(errs[firstKey] || 'Revisa los campos con error antes de guardar.');
@@ -153,7 +208,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
         });
     };
 
-    const currentTheme = COLOR_THEMES[data.tema_color] || COLOR_THEMES.crimson;
+    const activeAccentHex = resolveAccentHex(data.tema_color, data.storefront_config.design);
     const currentFont = FONT_THEMES[data.tipografia] || FONT_THEMES.inter;
     const previewProducts = productosMuestra.length > 0 ? productosMuestra : SAMPLE_PRODUCTS;
 
@@ -169,6 +224,13 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
         storefront_config: data.storefront_config,
     };
 
+    const tabs = [
+        { id: 'plantillas' as const, label: 'Plantillas', icon: LayoutTemplate },
+        { id: 'estilo' as const, label: 'Estilo', icon: Palette },
+        { id: 'contenido' as const, label: 'Contenido', icon: SlidersHorizontal },
+        { id: 'datos' as const, label: 'Negocio', icon: Store },
+    ];
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Personalizar Mi Catálogo" />
@@ -182,294 +244,92 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                             <h1 className="text-lg font-bold tracking-tight">Personalizador Visual</h1>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                            Plantilla base minimalista. Edita las secciones o el estilo y revisa la vista previa en vivo.
+                            Elige una plantilla lista o toca cualquier bloque en la vista previa para editarlo.
                         </p>
                     </div>
 
-                    {/* 3 Pestañas claras */}
-                    <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-muted">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('secciones')}
-                            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
-                                activeTab === 'secciones'
-                                    ? 'bg-background text-foreground shadow-xs'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        >
-                            <SlidersHorizontal className="h-3.5 w-3.5" />
-                            Secciones
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('apariencia')}
-                            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
-                                activeTab === 'apariencia'
-                                    ? 'bg-background text-foreground shadow-xs'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        >
-                            <Palette className="h-3.5 w-3.5" />
-                            Apariencia
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('tienda')}
-                            className={`py-2 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
-                                activeTab === 'tienda'
-                                    ? 'bg-background text-foreground shadow-xs'
-                                    : 'text-muted-foreground hover:text-foreground'
-                            }`}
-                        >
-                            <Store className="h-3.5 w-3.5" />
-                            Tienda
-                        </button>
+                    {/* 4 Pestañas claras */}
+                    <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-muted">
+                        {tabs.map((tab) => {
+                            const Icon = tab.icon;
+                            const isActive = activeTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`py-2 px-1.5 rounded-lg text-[11px] font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all ${
+                                        isActive
+                                            ? 'bg-background text-foreground shadow-xs'
+                                            : 'text-muted-foreground hover:text-foreground'
+                                    }`}
+                                >
+                                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                                    <span className="truncate">{tab.label}</span>
+                                </button>
+                            );
+                        })}
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        {activeTab === 'secciones' && (
+                        {activeTab === 'plantillas' && (
+                            <TemplateGallery
+                                activePreset={data.storefront_config.preset || 'base'}
+                                onSelectTemplate={handleSelectTemplate}
+                            />
+                        )}
+
+                        {activeTab === 'estilo' && (
+                            <StyleControls
+                                temaColor={data.tema_color}
+                                tipografia={data.tipografia}
+                                fondoEstilo={data.fondo_estilo}
+                                design={data.storefront_config.design || {}}
+                                onTemaColorChange={(color) => setData('tema_color', color)}
+                                onTipografiaChange={(font) => setData('tipografia', font)}
+                                onFondoEstiloChange={(bg) => setData('fondo_estilo', bg)}
+                                onDesignChange={updateDesign}
+                            />
+                        )}
+
+                        {activeTab === 'contenido' && (
                             <SectionEditor
                                 config={data.storefront_config}
                                 empresaSlug={slug}
                                 nombreEmpresa={empresa.nombre_empresa}
                                 descripcion={data.descripcion}
+                                focusedSectionId={focusedSectionId}
                                 onChange={(next) => setData('storefront_config', next)}
+                                onDesignChange={updateDesign}
                             />
                         )}
 
-                        {activeTab === 'apariencia' && (
-                            <div className="space-y-6">
-                                {/* Color de marca */}
-                                <div className="space-y-2.5">
-                                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <Palette className="h-3.5 w-3.5" />
-                                        Color de tu Marca
-                                    </Label>
-                                    <div className="flex flex-wrap gap-2">
-                                        {Object.values(COLOR_THEMES).map((theme) => {
-                                            const isSelected = data.tema_color === theme.id;
-                                            return (
-                                                <button
-                                                    type="button"
-                                                    key={theme.id}
-                                                    onClick={() => setData('tema_color', theme.id)}
-                                                    className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
-                                                        isSelected
-                                                            ? 'border-primary ring-2 ring-primary/20 bg-muted'
-                                                            : 'border-border hover:bg-muted/50'
-                                                    }`}
-                                                >
-                                                    <span
-                                                        className="w-3.5 h-3.5 rounded-full"
-                                                        style={{ backgroundColor: theme.bgHex }}
-                                                    />
-                                                    <span>{theme.name}</span>
-                                                    {isSelected && <Check className="h-3 w-3 text-primary" />}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* Tipografía */}
-                                <div className="space-y-2.5">
-                                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <Type className="h-3.5 w-3.5" />
-                                        Tipografía
-                                    </Label>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {Object.values(FONT_THEMES).map((font) => {
-                                            const isSelected = data.tipografia === font.id;
-                                            return (
-                                                <button
-                                                    type="button"
-                                                    key={font.id}
-                                                    onClick={() => setData('tipografia', font.id)}
-                                                    className={`p-2.5 rounded-xl border text-left transition-all ${font.fontClass} ${
-                                                        isSelected
-                                                            ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                                                            : 'border-border bg-background'
-                                                    }`}
-                                                >
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="text-xs font-bold">{font.name}</span>
-                                                        {isSelected && <Check className="h-3.5 w-3.5 text-primary" />}
-                                                    </div>
-                                                    <span className="text-[10px] text-muted-foreground block font-sans">
-                                                        {font.category}
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* Fondo */}
-                                <div className="space-y-2.5">
-                                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <Layers className="h-3.5 w-3.5" />
-                                        Estilo de Fondo
-                                    </Label>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {BACKGROUND_THEMES.map((bg) => {
-                                            const isSelected = data.fondo_estilo === bg.id;
-                                            return (
-                                                <button
-                                                    type="button"
-                                                    key={bg.id}
-                                                    onClick={() => setData('fondo_estilo', bg.id)}
-                                                    className={`p-2.5 rounded-xl border text-left transition-all ${
-                                                        isSelected
-                                                            ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                                                            : 'border-border bg-background'
-                                                    }`}
-                                                >
-                                                    <div
-                                                        className={`w-full h-9 rounded-lg mb-1.5 flex items-center justify-center text-[10px] font-mono ${bg.previewClass}`}
-                                                    >
-                                                        {bg.name.split(' ')[0]}
-                                                    </div>
-                                                    <span className="font-semibold text-xs flex items-center justify-between">
-                                                        {bg.name.split(' ')[0]}
-                                                        {isSelected && <Check className="h-3.5 w-3.5 text-primary" />}
-                                                    </span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* Layout */}
-                                <div className="space-y-2.5">
-                                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <LayoutTemplate className="h-3.5 w-3.5" />
-                                        Vista por Defecto
-                                    </Label>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        {(['grid', 'list'] as const).map((mode) => (
-                                            <button
-                                                key={mode}
-                                                type="button"
-                                                onClick={() => setData('layout_vista', mode)}
-                                                className={`p-2.5 rounded-xl border text-left transition-all ${
-                                                    data.layout_vista === mode
-                                                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                                                        : 'border-border bg-background'
-                                                }`}
-                                            >
-                                                <div className="font-semibold text-xs">
-                                                    {mode === 'grid' ? 'Cuadrícula' : 'Lista Compacta'}
-                                                </div>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {activeTab === 'tienda' && (
-                            <div className="space-y-4">
-                                    <div className="grid gap-1.5">
-                                        <Label htmlFor="nombre_empresa" className="text-xs font-semibold flex items-center justify-between">
-                                            <span>Nombre de tu Tienda</span>
-                                            <span className="flex items-center gap-1 text-[10px] font-semibold text-amber-600">
-                                                <Lock className="h-3 w-3" /> Único
-                                            </span>
-                                        </Label>
-                                        <Input
-                                            id="nombre_empresa"
-                                            value={empresa.nombre_empresa}
-                                            disabled
-                                            readOnly
-                                            className="h-9 bg-muted/60 text-muted-foreground text-xs font-bold uppercase"
-                                        />
-                                    </div>
-                                    <div className="grid gap-1.5">
-                                        <Label htmlFor="celular" className="text-xs font-semibold">
-                                            WhatsApp de Pedidos
-                                        </Label>
-                                        <Input
-                                            id="celular"
-                                            value={data.celular}
-                                            onChange={(e) => setData('celular', e.target.value)}
-                                            placeholder="Ej: 71234567"
-                                            className="h-9 text-xs"
-                                        />
-                                        {errors.celular && (
-                                            <p className="text-[11px] text-destructive">{errors.celular}</p>
-                                        )}
-                                    </div>
-                                    <div className="grid gap-1.5">
-                                        <Label htmlFor="descripcion" className="text-xs font-semibold">
-                                            Slogan / Descripción Corta
-                                        </Label>
-                                        <Input
-                                            id="descripcion"
-                                            value={data.descripcion}
-                                            onChange={(e) => setData('descripcion', e.target.value)}
-                                            placeholder="Ej: Envíos a todo el país"
-                                            className="h-9 text-xs"
-                                        />
-                                        {errors.descripcion && (
-                                            <p className="text-[11px] text-destructive">{errors.descripcion}</p>
-                                        )}
-                                    </div>
-                                    <ImageUploadField
-                                        label="Logo de la Tienda (opcional)"
-                                        value={data.logo_url}
-                                        empresaSlug={slug}
-                                        onChange={(url) => setData('logo_url', url)}
-                                    />
-
-                                    {/* Redes Sociales del Footer */}
-                                    <div className="space-y-2 pt-2 border-t">
-                                        <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
-                                            Redes Sociales (Footer)
-                                        </Label>
-                                        <Input
-                                            value={data.storefront_config.social?.instagram || ''}
-                                            onChange={(e) =>
-                                                setData('storefront_config', {
-                                                    ...data.storefront_config,
-                                                    social: {
-                                                        ...data.storefront_config.social,
-                                                        instagram: e.target.value,
-                                                    },
-                                                })
-                                            }
-                                            placeholder="URL de Instagram (https://instagram.com/...)"
-                                            className="h-8 text-xs"
-                                        />
-                                        <Input
-                                            value={data.storefront_config.social?.facebook || ''}
-                                            onChange={(e) =>
-                                                setData('storefront_config', {
-                                                    ...data.storefront_config,
-                                                    social: {
-                                                        ...data.storefront_config.social,
-                                                        facebook: e.target.value,
-                                                    },
-                                                })
-                                            }
-                                            placeholder="URL de Facebook (https://facebook.com/...)"
-                                            className="h-8 text-xs"
-                                        />
-                                        <Input
-                                            value={data.storefront_config.social?.tiktok || ''}
-                                            onChange={(e) =>
-                                                setData('storefront_config', {
-                                                    ...data.storefront_config,
-                                                    social: {
-                                                        ...data.storefront_config.social,
-                                                        tiktok: e.target.value,
-                                                    },
-                                                })
-                                            }
-                                            placeholder="URL de TikTok (https://tiktok.com/@...)"
-                                            className="h-8 text-xs"
-                                        />
-                                    </div>
-                            </div>
+                        {activeTab === 'datos' && (
+                            <StoreDataControls
+                                nombreEmpresa={empresa.nombre_empresa}
+                                slug={slug}
+                                celular={data.celular}
+                                descripcion={data.descripcion}
+                                logoUrl={data.logo_url}
+                                storefrontConfig={data.storefront_config}
+                                errors={errors as Record<string, string>}
+                                onCelularChange={(val) => setData('celular', val)}
+                                onDescripcionChange={(val) => setData('descripcion', val)}
+                                onLogoUrlChange={(url) => setData('logo_url', url)}
+                                onDesignChange={updateDesign}
+                                onSocialChange={(key, val) =>
+                                    setData((prev) => ({
+                                        ...prev,
+                                        storefront_config: {
+                                            ...prev.storefront_config,
+                                            social: {
+                                                ...prev.storefront_config.social,
+                                                [key]: val,
+                                            },
+                                        },
+                                    }))
+                                }
+                            />
                         )}
 
                         <div className="sticky bottom-0 pt-3 pb-1 bg-card border-t border-border">
@@ -492,35 +352,52 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
 
                 {/* PANEL DERECHO: VISTA PREVIA UNIFICADA */}
                 <div className="flex-1 bg-slate-100/90 dark:bg-[#070D1F] flex flex-col p-4 md:p-6 overflow-hidden">
-                    <div className="flex items-center justify-between pb-4">
-                        <Badge variant="outline" className="bg-card gap-1.5 font-bold text-xs py-1 px-3">
-                            <Eye className="h-3.5 w-3.5" />
-                            Vista Previa en Vivo
-                        </Badge>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
+                        <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="bg-card gap-1.5 font-bold text-xs py-1 px-3">
+                                <Eye className="h-3.5 w-3.5" />
+                                Vista Previa en Vivo
+                            </Badge>
+                            <span className="hidden xl:inline text-[11px] text-muted-foreground">
+                                Pasa el mouse por una sección para editarla
+                            </span>
+                        </div>
 
-                        <div className="flex items-center bg-card border rounded-xl p-1">
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('desktop')}
-                                className={`px-3 py-1 text-xs rounded-lg font-bold flex items-center gap-1.5 ${
-                                    previewDevice === 'desktop'
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'text-muted-foreground'
-                                }`}
+                        <div className="flex items-center gap-2">
+                            <a
+                                href={`/${slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted transition-colors"
                             >
-                                <Monitor className="h-3.5 w-3.5" /> Escritorio
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setPreviewDevice('mobile')}
-                                className={`px-3 py-1 text-xs rounded-lg font-bold flex items-center gap-1.5 ${
-                                    previewDevice === 'mobile'
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'text-muted-foreground'
-                                }`}
-                            >
-                                <Smartphone className="h-3.5 w-3.5" /> Móvil
-                            </button>
+                                <span>Ver tienda real</span>
+                                <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+
+                            <div className="flex items-center bg-card border rounded-xl p-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewDevice('desktop')}
+                                    className={`px-3 py-1 text-xs rounded-lg font-bold flex items-center gap-1.5 ${
+                                        previewDevice === 'desktop'
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'text-muted-foreground'
+                                    }`}
+                                >
+                                    <Monitor className="h-3.5 w-3.5" /> Escritorio
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewDevice('mobile')}
+                                    className={`px-3 py-1 text-xs rounded-lg font-bold flex items-center gap-1.5 ${
+                                        previewDevice === 'mobile'
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'text-muted-foreground'
+                                    }`}
+                                >
+                                    <Smartphone className="h-3.5 w-3.5" /> Móvil
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -554,7 +431,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                         empresa={previewEmpresa}
                                         productos={previewProducts}
                                         storefrontConfig={data.storefront_config}
-                                        accentHex={currentTheme.bgHex}
+                                        accentHex={activeAccentHex}
                                         layout={(data.layout_vista as 'grid' | 'list') || 'grid'}
                                         onLayoutChange={(next) => setData('layout_vista', next)}
                                         cartCount={0}
@@ -566,6 +443,7 @@ export default function Personalizar({ empresa, storefrontConfig, productosMuest
                                         onOpenCart={() => {}}
                                         onOpenQuickView={() => {}}
                                         onQuickAdd={() => {}}
+                                        onEditTarget={handlePreviewEditTarget}
                                         isPreview={true}
                                     />
                                 </BackgroundPattern>

@@ -21,7 +21,10 @@ class ProductoController extends Controller
     {
         $data = $request->validate([
             'nombre' => 'required|string|max:255',
+            'categoria' => 'nullable|string|max:80',
+            'descripcion' => 'nullable|string|max:300',
             'precio' => 'required|numeric|min:0',
+            'precio_anterior' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
             'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'tallas' => 'nullable|array',
@@ -30,6 +33,7 @@ class ProductoController extends Controller
             'nombre.required' => 'El nombre del producto es obligatorio.',
             'precio.required' => 'El precio del producto es obligatorio.',
             'precio.numeric' => 'El precio debe ser un número válido.',
+            'precio_anterior.numeric' => 'El precio anterior debe ser un número válido.',
             'imagen.image' => 'El archivo seleccionado debe ser una imagen.',
             'imagen.mimes' => 'Formato no válido. Solo se permiten imágenes en JPG, PNG, WEBP o GIF.',
             'imagen.max' => 'La imagen no debe pesar más de 2 MB.',
@@ -60,7 +64,10 @@ class ProductoController extends Controller
 
         $data = $request->validate([
             'nombre' => 'required|string|max:255',
+            'categoria' => 'nullable|string|max:80',
+            'descripcion' => 'nullable|string|max:300',
             'precio' => 'required|numeric|min:0',
+            'precio_anterior' => 'nullable|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
             'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'tallas' => 'nullable|array',
@@ -69,6 +76,7 @@ class ProductoController extends Controller
             'nombre.required' => 'El nombre del producto es obligatorio.',
             'precio.required' => 'El precio del producto es obligatorio.',
             'precio.numeric' => 'El precio debe ser un número válido.',
+            'precio_anterior.numeric' => 'El precio anterior debe ser un número válido.',
             'imagen.image' => 'El archivo seleccionado debe ser una imagen.',
             'imagen.mimes' => 'Formato no válido. Solo se permiten imágenes en JPG, PNG, WEBP o GIF.',
             'imagen.max' => 'La imagen no debe pesar más de 2 MB.',

@@ -1,17 +1,29 @@
+import { Pencil } from 'lucide-react';
+import React from 'react';
+
 import { AnnouncementBar } from '@/components/storefront/AnnouncementBar';
 import { BenefitsBar } from '@/components/storefront/BenefitsBar';
+import { FloatingWhatsappButton } from '@/components/storefront/FloatingWhatsappButton';
 import { HeroBanner } from '@/components/storefront/HeroBanner';
 import { ProductCatalogSection } from '@/components/storefront/ProductCatalogSection';
 import { PromoBanner } from '@/components/storefront/PromoBanner';
 import { StoreFooter } from '@/components/storefront/StoreFooter';
 import { StoreHeader } from '@/components/storefront/StoreHeader';
+import { StoreInfoSection } from '@/components/storefront/StoreInfoSection';
 import {
     createDefaultStorefrontConfig,
     type Empresa,
     type Producto,
     type StorefrontConfig,
     type StorefrontSection,
+    type StorefrontSectionType,
 } from '@/components/storefront/types';
+import { resolveAccentHex } from '@/lib/theme-config';
+
+export interface PreviewEditTarget {
+    tab: 'plantillas' | 'estilo' | 'contenido' | 'datos';
+    sectionId?: string;
+}
 
 interface StorefrontRendererProps {
     empresa: Empresa;
@@ -30,8 +42,38 @@ interface StorefrontRendererProps {
     onOpenCart: () => void;
     onOpenQuickView: (producto: Producto) => void;
     onQuickAdd: (producto: Producto) => void;
+    onEditTarget?: (target: PreviewEditTarget) => void;
     isPreview?: boolean;
 }
+
+const SECTION_EDIT_LABELS: Record<StorefrontSectionType, string> = {
+    announcement_bar: 'Barra de Anuncio',
+    hero_banner: 'Banner Principal',
+    benefits_bar: 'Beneficios',
+    promo_banner: 'Banner de Colección',
+    product_catalog: 'Catálogo',
+    store_info: 'Horarios y Pagos',
+};
+
+const LIGHT_SURFACE_VARS: React.CSSProperties = {
+    ['--background' as string]: 'hsl(0 0% 100%)',
+    ['--foreground' as string]: 'hsl(240 10% 10%)',
+    ['--card' as string]: 'hsl(0 0% 100%)',
+    ['--card-foreground' as string]: 'hsl(240 10% 10%)',
+    ['--muted' as string]: 'hsl(240 5% 95%)',
+    ['--muted-foreground' as string]: 'hsl(240 4% 46%)',
+    ['--border' as string]: 'hsl(240 6% 90%)',
+};
+
+const DARK_SURFACE_VARS: React.CSSProperties = {
+    ['--background' as string]: 'hsl(240 10% 5%)',
+    ['--foreground' as string]: 'hsl(0 0% 96%)',
+    ['--card' as string]: 'hsl(240 10% 8%)',
+    ['--card-foreground' as string]: 'hsl(0 0% 96%)',
+    ['--muted' as string]: 'hsl(240 6% 14%)',
+    ['--muted-foreground' as string]: 'hsl(240 5% 65%)',
+    ['--border' as string]: 'hsl(240 6% 18%)',
+};
 
 export function StorefrontRenderer({
     empresa,
@@ -50,12 +92,16 @@ export function StorefrontRenderer({
     onOpenCart,
     onOpenQuickView,
     onQuickAdd,
+    onEditTarget,
     isPreview = false,
 }: StorefrontRendererProps) {
     const resolvedConfig =
         storefrontConfig && storefrontConfig.sections?.length > 0
             ? storefrontConfig
             : createDefaultStorefrontConfig(empresa.nombre_empresa, empresa.descripcion);
+
+    const design = resolvedConfig.design || {};
+    const effectiveAccentHex = resolveAccentHex(empresa.tema_color, design) || accentHex;
 
     const announcementSection = resolvedConfig.sections.find(
         (s) => s.type === 'announcement_bar' && s.visible,
@@ -67,14 +113,43 @@ export function StorefrontRenderer({
 
     const visibleSectionTypes = new Set(bodySections.map((s) => s.type));
 
+    const wrapEditable = (
+        label: string,
+        target: PreviewEditTarget,
+        children: React.ReactNode,
+        key?: string,
+    ) => {
+        if (!isPreview || !onEditTarget) {
+            return <React.Fragment key={key}>{children}</React.Fragment>;
+        }
+
+        return (
+            <div key={key} className="group/edit relative">
+                {children}
+                <div className="pointer-events-none absolute inset-0 border-2 border-dashed border-transparent group-hover/edit:border-sky-500/70 transition-colors z-40" />
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onEditTarget(target);
+                    }}
+                    className="opacity-0 group-hover/edit:opacity-100 focus:opacity-100 transition-opacity absolute top-2.5 right-3 z-50 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-md"
+                >
+                    <Pencil className="h-3 w-3" />
+                    <span>Editar {label}</span>
+                </button>
+            </div>
+        );
+    };
+
     const renderSection = (section: StorefrontSection) => {
         const props = section.props || {};
+        let node: React.ReactNode = null;
 
         switch (section.type) {
             case 'hero_banner':
-                return (
+                node = (
                     <HeroBanner
-                        key={section.id}
                         badge={props.badge as string | undefined}
                         title={props.title as string | undefined}
                         subtitle={props.subtitle as string | undefined}
@@ -86,15 +161,17 @@ export function StorefrontRenderer({
                         hideText={Boolean(props.hideText)}
                         imageFit={(props.imageFit as 'cover' | 'contain') || 'cover'}
                         imagePosition={(props.imagePosition as 'center' | 'top' | 'bottom') || 'center'}
-                        accentHex={accentHex}
+                        variant={design.heroVariant || 'overlay'}
+                        radiusStyle={design.radiusStyle || 'soft'}
+                        accentHex={effectiveAccentHex}
                         isPreview={isPreview}
                     />
                 );
+                break;
 
             case 'benefits_bar':
-                return (
+                node = (
                     <BenefitsBar
-                        key={section.id}
                         heading={props.heading as string | undefined}
                         item1Label={(props.item1Label || props.item1) as string | undefined}
                         item1Value={props.item1Value as string | undefined}
@@ -104,14 +181,28 @@ export function StorefrontRenderer({
                         item3Value={props.item3Value as string | undefined}
                         item4Label={props.item4Label as string | undefined}
                         item4Value={props.item4Value as string | undefined}
-                        accentHex={accentHex}
+                        accentHex={effectiveAccentHex}
                     />
                 );
+                break;
+
+            case 'store_info':
+                node = (
+                    <StoreInfoSection
+                        title={props.title as string | undefined}
+                        schedule={props.schedule as string | undefined}
+                        address={props.address as string | undefined}
+                        paymentMethods={props.paymentMethods as string | undefined}
+                        deliveryNote={props.deliveryNote as string | undefined}
+                        accentHex={effectiveAccentHex}
+                        radiusStyle={design.radiusStyle || 'soft'}
+                    />
+                );
+                break;
 
             case 'promo_banner':
-                return (
+                node = (
                     <PromoBanner
-                        key={section.id}
                         eyebrow={props.eyebrow as string | undefined}
                         title={props.title as string | undefined}
                         subtitle={props.subtitle as string | undefined}
@@ -124,15 +215,15 @@ export function StorefrontRenderer({
                         hideText={Boolean(props.hideText)}
                         imageFit={(props.imageFit as 'cover' | 'contain') || 'cover'}
                         imagePosition={(props.imagePosition as 'center' | 'top' | 'bottom') || 'center'}
-                        accentHex={accentHex}
+                        accentHex={effectiveAccentHex}
                         isPreview={isPreview}
                     />
                 );
+                break;
 
             case 'product_catalog':
-                return (
+                node = (
                     <ProductCatalogSection
-                        key={section.id}
                         empresa={empresa}
                         productos={productos}
                         title={props.title as string | undefined}
@@ -140,57 +231,103 @@ export function StorefrontRenderer({
                         columns={Number(props.columns) || 3}
                         showSearch={props.showSearch !== false}
                         showFilters={props.showFilters !== false}
+                        variant={design.catalogVariant || 'tabs'}
+                        cardStyle={design.cardStyle || 'clean'}
+                        imageAspect={design.imageAspect || '1:1'}
+                        radiusStyle={design.radiusStyle || 'soft'}
                         layout={layout}
                         onLayoutChange={onLayoutChange}
                         searchQuery={searchQuery}
                         onSearchChange={onSearchChange}
                         selectedTallaFilter={selectedTallaFilter}
                         onTallaFilterChange={onTallaFilterChange}
-                        accentHex={accentHex}
+                        accentHex={effectiveAccentHex}
                         recentlyAddedId={recentlyAddedId}
                         onOpenQuickView={onOpenQuickView}
                         onQuickAdd={onQuickAdd}
                         isPreview={isPreview}
                     />
                 );
+                break;
 
             default:
                 return null;
         }
+
+        return wrapEditable(
+            SECTION_EDIT_LABELS[section.type] || 'Sección',
+            { tab: 'contenido', sectionId: section.id },
+            node,
+            section.id,
+        );
     };
 
-    return (
-        <div className="min-h-full flex flex-col">
-            {announcementSection && (
-                <AnnouncementBar
-                    text={announcementSection.props?.text as string | undefined}
-                    ctaText={announcementSection.props?.ctaText as string | undefined}
-                    accentHex={accentHex}
-                    isPreview={isPreview}
-                />
-            )}
+    const toneClass = design.surfaceTone === 'dark' ? 'dark text-foreground' : '';
+    const toneStyle =
+        design.surfaceTone === 'dark'
+            ? DARK_SURFACE_VARS
+            : design.surfaceTone === 'light'
+              ? LIGHT_SURFACE_VARS
+              : undefined;
 
-            <StoreHeader
-                empresa={empresa}
-                accentHex={accentHex}
-                scrolled={scrolled}
-                cartCount={cartCount}
-                searchQuery={searchQuery}
-                onSearchChange={onSearchChange}
-                onOpenCart={onOpenCart}
-                visibleSections={visibleSectionTypes}
-                isPreview={isPreview}
-            />
+    return (
+        <div
+            className={`min-h-full flex flex-col ${toneClass}`}
+            style={toneStyle}
+        >
+            {announcementSection &&
+                wrapEditable(
+                    'Barra de Anuncio',
+                    { tab: 'contenido', sectionId: announcementSection.id },
+                    <AnnouncementBar
+                        text={announcementSection.props?.text as string | undefined}
+                        ctaText={announcementSection.props?.ctaText as string | undefined}
+                        accentHex={effectiveAccentHex}
+                        isPreview={isPreview}
+                    />,
+                )}
+
+            {wrapEditable(
+                'Cabecera',
+                { tab: 'contenido' },
+                <StoreHeader
+                    empresa={empresa}
+                    accentHex={effectiveAccentHex}
+                    scrolled={scrolled}
+                    cartCount={cartCount}
+                    searchQuery={searchQuery}
+                    onSearchChange={onSearchChange}
+                    onOpenCart={onOpenCart}
+                    visibleSections={visibleSectionTypes}
+                    headerStyle={design.headerStyle || 'classic'}
+                    surfaceTone={design.surfaceTone || 'auto'}
+                    social={resolvedConfig.social}
+                    isPreview={isPreview}
+                />,
+            )}
 
             <main className="flex-1">{bodySections.map(renderSection)}</main>
 
-            <StoreFooter
-                empresa={empresa}
-                social={resolvedConfig.social}
-                accentHex={accentHex}
-                visibleSections={visibleSectionTypes}
-                isPreview={isPreview}
-            />
+            {wrapEditable(
+                'Pie y Redes',
+                { tab: 'datos' },
+                <StoreFooter
+                    empresa={empresa}
+                    social={resolvedConfig.social}
+                    accentHex={effectiveAccentHex}
+                    visibleSections={visibleSectionTypes}
+                    isPreview={isPreview}
+                />,
+            )}
+
+            {design.showFloatingWhatsapp !== false && (
+                <FloatingWhatsappButton
+                    celular={empresa.celular}
+                    nombreEmpresa={empresa.nombre_empresa}
+                    hasMobileCartBar={cartCount > 0}
+                    isPreview={isPreview}
+                />
+            )}
         </div>
     );
 }

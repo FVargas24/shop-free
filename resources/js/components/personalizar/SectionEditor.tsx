@@ -4,15 +4,17 @@ import {
     ChevronDown,
     ChevronRight,
     Image as ImageIcon,
+    Layout,
     RotateCcw,
     Type,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ImageUploadField } from '@/components/personalizar/ImageUploadField';
 import {
     createDefaultStorefrontConfig,
     type StorefrontConfig,
+    type StorefrontDesign,
     type StorefrontSection,
     type StorefrontSectionType,
 } from '@/components/storefront/types';
@@ -25,13 +27,16 @@ interface SectionEditorProps {
     empresaSlug: string;
     nombreEmpresa: string;
     descripcion?: string;
+    focusedSectionId?: string | null;
     onChange: (nextConfig: StorefrontConfig) => void;
+    onDesignChange: (patch: Partial<StorefrontDesign>) => void;
 }
 
 const SECTION_LABELS: Record<StorefrontSectionType, string> = {
     announcement_bar: 'Barra de Anuncios Superior',
     hero_banner: 'Banner Principal',
     benefits_bar: 'Slogan y 4 Beneficios',
+    store_info: 'Horarios, Pagos y Ubicación',
     promo_banner: 'Banner de Colección',
     product_catalog: 'Catálogo de Productos',
 };
@@ -41,10 +46,24 @@ export function SectionEditor({
     empresaSlug,
     nombreEmpresa,
     descripcion,
+    focusedSectionId = null,
     onChange,
+    onDesignChange,
 }: SectionEditorProps) {
-    const [expandedId, setExpandedId] = useState<string | null>('hero');
+    const [expandedId, setExpandedId] = useState<string | null>(focusedSectionId || 'hero');
     const [heroPhotoTab, setHeroPhotoTab] = useState<1 | 2>(1);
+    const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+    useEffect(() => {
+        if (!focusedSectionId) return;
+        setExpandedId(focusedSectionId);
+        const el = sectionRefs.current[focusedSectionId];
+        if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    }, [focusedSectionId]);
+
+    const design = config.design || {};
 
     const updateSection = (id: string, updater: (section: StorefrontSection) => StorefrontSection) => {
         onChange({
@@ -177,13 +196,46 @@ export function SectionEditor({
 
     return (
         <div className="space-y-4">
+            {/* Diseño de Cabecera */}
+            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <Layout className="h-3.5 w-3.5" />
+                    Cabecera de la Tienda
+                </Label>
+                <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                        { id: 'classic', label: 'Clásica' },
+                        { id: 'centered', label: 'Logo al centro' },
+                        { id: 'search', label: 'Buscador abierto' },
+                        { id: 'bio', label: 'Perfil Redes / Bio' },
+                    ].map((opt) => (
+                        <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() =>
+                                onDesignChange({
+                                    headerStyle: opt.id as StorefrontDesign['headerStyle'],
+                                })
+                            }
+                            className={`py-1.5 px-2 rounded-lg border text-[11px] font-semibold transition-all ${
+                                (design.headerStyle || 'classic') === opt.id
+                                    ? 'border-primary bg-primary/10 text-primary'
+                                    : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                            }`}
+                        >
+                            {opt.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
             <div className="flex items-center justify-between gap-2">
                 <div>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Bloques de la Tienda
                     </h3>
                     <p className="text-[11px] text-muted-foreground">
-                        Enciende, reordena o edita cada sección.
+                        Enciende, reordena o toca cualquier sección de la vista previa.
                     </p>
                 </div>
                 <Button
@@ -194,7 +246,7 @@ export function SectionEditor({
                     className="h-7 px-2.5 text-[11px] gap-1 rounded-lg shrink-0"
                 >
                     <RotateCcw className="h-3 w-3" />
-                    Plantilla Base
+                    Reiniciar
                 </Button>
             </div>
 
@@ -208,6 +260,9 @@ export function SectionEditor({
                     return (
                         <div
                             key={section.id}
+                            ref={(el) => {
+                                sectionRefs.current[section.id] = el;
+                            }}
                             className={`rounded-xl border border-border bg-background overflow-hidden transition-opacity ${
                                 section.visible ? '' : 'opacity-65'
                             }`}
@@ -288,9 +343,37 @@ export function SectionEditor({
 
                                     {section.type === 'hero_banner' && (
                                         <>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px] font-semibold">Estilo de Portada</Label>
+                                                <div className="grid grid-cols-2 gap-1.5">
+                                                    {[
+                                                        { id: 'split', label: 'Dividido' },
+                                                        { id: 'overlay', label: 'Foto Completa' },
+                                                        { id: 'centered', label: 'Centrado' },
+                                                        { id: 'compact', label: 'Compacto' },
+                                                    ].map((opt) => (
+                                                        <button
+                                                            key={opt.id}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                onDesignChange({
+                                                                    heroVariant: opt.id as StorefrontDesign['heroVariant'],
+                                                                })
+                                                            }
+                                                            className={`py-1.5 px-2 rounded-lg border text-[11px] font-semibold ${
+                                                                (design.heroVariant || 'overlay') === opt.id
+                                                                    ? 'border-primary bg-primary/10 text-primary'
+                                                                    : 'border-border bg-background'
+                                                            }`}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
                                             {renderBannerModeControl(section)}
 
-                                            {/* Mini-pestañas Foto 1 / Foto 2 */}
                                             <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-muted">
                                                 {([1, 2] as const).map((num) => (
                                                     <button
@@ -427,6 +510,55 @@ export function SectionEditor({
                                         </>
                                     )}
 
+                                    {section.type === 'store_info' && (
+                                        <>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Título del bloque</Label>
+                                                <Input
+                                                    value={(props.title as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'title', e.target.value)}
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Horarios de atención</Label>
+                                                <Input
+                                                    value={(props.schedule as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'schedule', e.target.value)}
+                                                    placeholder="Ej: Lun a Sáb • 09:00 a 20:00"
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Ubicación / Cobertura</Label>
+                                                <Input
+                                                    value={(props.address as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'address', e.target.value)}
+                                                    placeholder="Ej: Av. Principal #123 o Envíos Nacionales"
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Métodos de pago</Label>
+                                                <Input
+                                                    value={(props.paymentMethods as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'paymentMethods', e.target.value)}
+                                                    placeholder="Ej: QR, Transferencia y Efectivo"
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px]">Nota de envíos / entregas</Label>
+                                                <Input
+                                                    value={(props.deliveryNote as string) || ''}
+                                                    onChange={(e) => updateProp(section.id, 'deliveryNote', e.target.value)}
+                                                    placeholder="Ej: Entregas en el día"
+                                                    className="h-8 text-xs"
+                                                />
+                                            </div>
+                                        </>
+                                    )}
+
                                     {section.type === 'promo_banner' && (
                                         <>
                                             {renderBannerModeControl(section)}
@@ -496,6 +628,34 @@ export function SectionEditor({
 
                                     {section.type === 'product_catalog' && (
                                         <>
+                                            <div className="grid gap-1">
+                                                <Label className="text-[11px] font-semibold">Estilo del Catálogo</Label>
+                                                <div className="grid grid-cols-2 gap-1.5">
+                                                    {[
+                                                        { id: 'tabs', label: 'Pestañas Arriba' },
+                                                        { id: 'menu', label: 'Carta / Menú' },
+                                                        { id: 'lookbook', label: 'Lookbook Moda' },
+                                                        { id: 'sidebar', label: 'Barra Lateral' },
+                                                    ].map((opt) => (
+                                                        <button
+                                                            key={opt.id}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                onDesignChange({
+                                                                    catalogVariant: opt.id as StorefrontDesign['catalogVariant'],
+                                                                })
+                                                            }
+                                                            className={`py-1.5 px-2 rounded-lg border text-[11px] font-semibold ${
+                                                                (design.catalogVariant || 'tabs') === opt.id
+                                                                    ? 'border-primary bg-primary/10 text-primary'
+                                                                    : 'border-border bg-background'
+                                                            }`}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
                                             <div className="grid gap-1">
                                                 <Label className="text-[11px]">Título de la sección</Label>
                                                 <Input

@@ -6,7 +6,10 @@ export interface ColorVariant {
 export interface Producto {
     id: number;
     nombre: string;
+    categoria?: string | null;
+    descripcion?: string | null;
     precio: number;
+    precio_anterior?: number | null;
     stock: number | null;
     imagen: string | null;
     tallas?: string[] | null;
@@ -16,12 +19,34 @@ export interface Producto {
     };
 }
 
+export type StorefrontPresetId =
+    | 'base'
+    | 'minimal'
+    | 'boutique'
+    | 'gastro'
+    | 'bio'
+    | 'tech'
+    | 'luxury';
+
 export type StorefrontSectionType =
     | 'announcement_bar'
     | 'hero_banner'
     | 'benefits_bar'
     | 'product_catalog'
-    | 'promo_banner';
+    | 'promo_banner'
+    | 'store_info';
+
+export interface StorefrontDesign {
+    customAccentHex?: string;
+    headerStyle?: 'classic' | 'centered' | 'search' | 'bio';
+    heroVariant?: 'overlay' | 'split' | 'centered' | 'compact';
+    catalogVariant?: 'tabs' | 'sidebar' | 'menu' | 'lookbook';
+    cardStyle?: 'clean' | 'bordered' | 'elevated';
+    imageAspect?: '1:1' | '4:5' | '4:3';
+    radiusStyle?: 'sharp' | 'soft' | 'pill';
+    surfaceTone?: 'auto' | 'light' | 'dark';
+    showFloatingWhatsapp?: boolean;
+}
 
 export interface StorefrontSection {
     id: string;
@@ -37,7 +62,8 @@ export interface StorefrontSocial {
 }
 
 export interface StorefrontConfig {
-    preset: 'base' | 'minimal' | 'boutique';
+    preset: StorefrontPresetId;
+    design?: StorefrontDesign;
     social?: StorefrontSocial;
     sections: StorefrontSection[];
 }
@@ -100,9 +126,22 @@ export const DEPARTAMENTOS_BOLIVIA = [
     'Pando',
 ];
 
+export const DEFAULT_STOREFRONT_DESIGN: StorefrontDesign = {
+    customAccentHex: '',
+    headerStyle: 'classic',
+    heroVariant: 'split',
+    catalogVariant: 'tabs',
+    cardStyle: 'clean',
+    imageAspect: '1:1',
+    radiusStyle: 'soft',
+    surfaceTone: 'auto',
+    showFloatingWhatsapp: true,
+};
+
 export function createDefaultStorefrontConfig(nombreEmpresa = 'Mi Tienda', descripcion = ''): StorefrontConfig {
     return {
         preset: 'base',
+        design: { ...DEFAULT_STOREFRONT_DESIGN },
         sections: [
             {
                 id: 'announcement',
@@ -142,6 +181,18 @@ export function createDefaultStorefrontConfig(nombreEmpresa = 'Mi Tienda', descr
                     item3Value: 'WhatsApp',
                     item4Label: 'Clientes Felices',
                     item4Value: '1,000+',
+                },
+            },
+            {
+                id: 'info',
+                type: 'store_info',
+                visible: false,
+                props: {
+                    title: 'Información y Atención',
+                    schedule: 'Lunes a Sábado • 09:00 a 20:00',
+                    address: 'Atención online y envíos a domicilio',
+                    paymentMethods: 'QR, Transferencia y Efectivo',
+                    deliveryNote: 'Coordinación inmediata por WhatsApp',
                 },
             },
             {

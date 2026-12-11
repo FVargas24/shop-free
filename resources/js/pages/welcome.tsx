@@ -16,7 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { useCart } from '@/hooks/storefront/useCart';
-import { COLOR_THEMES, FONT_THEMES } from '@/lib/theme-config';
+import { FONT_THEMES, resolveAccentHex } from '@/lib/theme-config';
 
 interface WelcomeProps {
     productos: Producto[];
@@ -31,7 +31,8 @@ export default function Welcome({
     storefrontConfig = null,
     isExpired = false,
 }: WelcomeProps) {
-    const currentTheme = COLOR_THEMES[empresa?.tema_color || 'crimson'] || COLOR_THEMES.crimson;
+    const resolvedStorefrontConfig = storefrontConfig || empresa?.storefront_config;
+    const accentHex = resolveAccentHex(empresa?.tema_color, resolvedStorefrontConfig?.design);
     const currentFont = FONT_THEMES[empresa?.tipografia || 'inter'] || FONT_THEMES.inter;
     const backgroundStyle = empresa?.fondo_estilo || 'clean';
 
@@ -131,8 +132,8 @@ export default function Welcome({
             <StorefrontRenderer
                 empresa={empresa}
                 productos={productos}
-                storefrontConfig={storefrontConfig || empresa?.storefront_config}
-                accentHex={currentTheme.bgHex}
+                storefrontConfig={resolvedStorefrontConfig}
+                accentHex={accentHex}
                 layout={userLayout}
                 onLayoutChange={setUserLayout}
                 scrolled={scrolled}
@@ -153,7 +154,7 @@ export default function Welcome({
                         type="button"
                         onClick={() => setIsCartOpen(true)}
                         className="w-full py-3 px-4 rounded-full shadow-xl flex items-center justify-between text-white font-bold text-sm"
-                        style={{ backgroundColor: currentTheme.bgHex }}
+                        style={{ backgroundColor: accentHex }}
                     >
                         <div className="flex items-center gap-2">
                             <span className="h-6 w-6 rounded-full bg-white/20 flex items-center justify-center text-xs">
@@ -171,7 +172,7 @@ export default function Welcome({
                 onOpenChange={setIsCartOpen}
                 cart={cart}
                 cartTotal={cartTotal}
-                accentHex={currentTheme.bgHex}
+                accentHex={accentHex}
                 onUpdateQuantity={updateQuantity}
                 onRemoveItem={removeFromCart}
                 onProceedToCheckout={() => {
@@ -190,7 +191,7 @@ export default function Welcome({
                 quantity={quickQuantity}
                 onQuantityChange={setQuickQuantity}
                 inCartQuantity={quickViewInCartQty}
-                accentHex={currentTheme.bgHex}
+                accentHex={accentHex}
                 onAddToCart={addToCartWithSelection}
             />
 
@@ -200,7 +201,7 @@ export default function Welcome({
                 empresa={empresa}
                 cart={cart}
                 cartTotal={cartTotal}
-                accentHex={currentTheme.bgHex}
+                accentHex={accentHex}
                 onOrderSuccess={() => {
                     clearCart();
                     setIsCheckoutOpen(false);
@@ -222,7 +223,7 @@ export default function Welcome({
                             type="button"
                             onClick={() => setIsSuccessOpen(false)}
                             className="w-full font-bold text-xs rounded-full text-white"
-                            style={{ backgroundColor: currentTheme.bgHex }}
+                            style={{ backgroundColor: accentHex }}
                         >
                             Entendido, seguir viendo
                         </Button>
