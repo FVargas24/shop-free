@@ -65,7 +65,13 @@ export default function Welcome({
         removeFromCart,
         updateQuantity,
         clearCart,
-    } = useCart(empresa?.slug);
+    } = useCart(empresa?.slug, productos);
+
+    const quickViewInCartQty = quickViewProduct
+        ? cart
+              .filter((item) => item.id === quickViewProduct.id)
+              .reduce((acc, item) => acc + item.cantidad, 0)
+        : 0;
 
     useEffect(() => {
         const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -183,6 +189,7 @@ export default function Welcome({
                 onSelectColor={setSelectedColor}
                 quantity={quickQuantity}
                 onQuantityChange={setQuickQuantity}
+                inCartQuantity={quickViewInCartQty}
                 accentHex={currentTheme.bgHex}
                 onAddToCart={addToCartWithSelection}
             />

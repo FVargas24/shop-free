@@ -86,7 +86,7 @@ export default function Dashboard({ pedidos }: DashboardProps) {
             {
                 preserveScroll: true,
                 onSuccess: () => toast.success('Estado del pedido actualizado'),
-                onError: () => toast.error('No se pudo actualizar el estado'),
+                onError: (errs) => toast.error(errs.estado || 'No se pudo actualizar el estado'),
             },
         );
     };

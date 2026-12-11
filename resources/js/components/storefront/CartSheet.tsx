@@ -47,81 +47,110 @@ export function CartSheet({
                             </p>
                         </div>
                     ) : (
-                        cart.map((item) => (
-                            <div
-                                key={item.cartKey}
-                                className="flex gap-3 p-3 rounded-xl border border-border/70 bg-card"
-                            >
-                                <div className="w-16 h-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center overflow-hidden shrink-0">
-                                    {item.imagen ? (
-                                        <img
-                                            src={item.imagen}
-                                            alt={item.nombre}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    ) : (
-                                        <Package className="h-6 w-6 opacity-30" />
-                                    )}
-                                </div>
+                        cart.map((item) => {
+                            const totalProductQtyInCart = cart
+                                .filter((i) => i.id === item.id)
+                                .reduce((acc, i) => acc + i.cantidad, 0);
+                            const isAtStockLimit =
+                                item.stock !== null && totalProductQtyInCart >= item.stock;
+                            const isAtMinQty = item.cantidad <= 1;
 
-                                <div className="flex-1 min-w-0">
-                                    <h5 className="font-semibold text-xs text-foreground truncate">
-                                        {item.nombre}
-                                    </h5>
-
-                                    {(item.selectedTalla || item.selectedColor) && (
-                                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
-                                            {item.selectedTalla && (
-                                                <span className="bg-muted px-1.5 rounded font-mono font-medium">
-                                                    Talla: {item.selectedTalla}
-                                                </span>
-                                            )}
-                                            {item.selectedColor && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <span
-                                                        className="w-2 h-2 rounded-full border border-black/10"
-                                                        style={{ backgroundColor: item.selectedColor.hex }}
-                                                    />
-                                                    {item.selectedColor.nombre}
-                                                </span>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    <div className="text-xs font-bold mt-1" style={{ color: accentHex }}>
-                                        Bs. {(item.precio * item.cantidad).toFixed(2)}
+                            return (
+                                <div
+                                    key={item.cartKey}
+                                    className="flex gap-3 p-3 rounded-xl border border-border/70 bg-card"
+                                >
+                                    <div className="w-16 h-16 rounded-lg bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center overflow-hidden shrink-0">
+                                        {item.imagen ? (
+                                            <img
+                                                src={item.imagen}
+                                                alt={item.nombre}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <Package className="h-6 w-6 opacity-30" />
+                                        )}
                                     </div>
 
-                                    <div className="flex items-center justify-between mt-2">
-                                        <div className="flex items-center border rounded-lg overflow-hidden bg-background">
-                                            <button
-                                                type="button"
-                                                onClick={() => onUpdateQuantity(item.cartKey, -1)}
-                                                className="px-2 py-0.5 hover:bg-muted text-xs transition-colors"
-                                            >
-                                                -
-                                            </button>
-                                            <span className="px-2 text-xs font-semibold">{item.cantidad}</span>
-                                            <button
-                                                type="button"
-                                                onClick={() => onUpdateQuantity(item.cartKey, 1)}
-                                                className="px-2 py-0.5 hover:bg-muted text-xs transition-colors"
-                                            >
-                                                +
-                                            </button>
+                                    <div className="flex-1 min-w-0">
+                                        <h5 className="font-semibold text-xs text-foreground truncate">
+                                            {item.nombre}
+                                        </h5>
+
+                                        {(item.selectedTalla || item.selectedColor) && (
+                                            <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
+                                                {item.selectedTalla && (
+                                                    <span className="bg-muted px-1.5 rounded font-mono font-medium">
+                                                        Talla: {item.selectedTalla}
+                                                    </span>
+                                                )}
+                                                {item.selectedColor && (
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <span
+                                                            className="w-2 h-2 rounded-full border border-black/10"
+                                                            style={{ backgroundColor: item.selectedColor.hex }}
+                                                        />
+                                                        {item.selectedColor.nombre}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        <div className="text-xs font-bold mt-1" style={{ color: accentHex }}>
+                                            Bs. {(item.precio * item.cantidad).toFixed(2)}
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            onClick={() => onRemoveItem(item.cartKey)}
-                                            className="text-xs text-muted-foreground hover:text-destructive transition-colors p-1"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                        </button>
+                                        <div className="flex items-center justify-between gap-2 mt-2">
+                                            <div className="flex items-center gap-2">
+                                                <div className="flex items-center border rounded-lg overflow-hidden bg-background">
+                                                    <button
+                                                        type="button"
+                                                        disabled={isAtMinQty}
+                                                        aria-label="Disminuir cantidad"
+                                                        onClick={() => onUpdateQuantity(item.cartKey, -1)}
+                                                        className="px-2 py-0.5 hover:bg-muted text-xs transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
+                                                    >
+                                                        -
+                                                    </button>
+                                                    <span className="px-2 text-xs font-semibold tabular-nums">
+                                                        {item.cantidad}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        disabled={isAtStockLimit}
+                                                        aria-label="Aumentar cantidad"
+                                                        title={
+                                                            isAtStockLimit
+                                                                ? `Stock máximo disponible (${item.stock})`
+                                                                : 'Aumentar cantidad'
+                                                        }
+                                                        onClick={() => onUpdateQuantity(item.cartKey, 1)}
+                                                        className="px-2 py-0.5 hover:bg-muted text-xs transition-colors disabled:opacity-35 disabled:cursor-not-allowed"
+                                                    >
+                                                        +
+                                                    </button>
+                                                </div>
+
+                                                {isAtStockLimit && (
+                                                    <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                                                        Máx. stock ({item.stock})
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <button
+                                                type="button"
+                                                aria-label="Eliminar del carrito"
+                                                onClick={() => onRemoveItem(item.cartKey)}
+                                                className="text-xs text-muted-foreground hover:text-destructive transition-colors p-1"
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))
+                            );
+                        })
                     )}
                 </div>
 

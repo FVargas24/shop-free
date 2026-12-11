@@ -22,6 +22,7 @@ export function ProductCard({
     onQuickAdd,
 }: ProductCardProps) {
     const isList = layout === 'list';
+    const isOutOfStock = producto.stock !== null && producto.stock <= 0;
 
     return (
         <article
@@ -66,15 +67,16 @@ export function ProductCard({
                     <Button
                         type="button"
                         size="sm"
-                        className="absolute bottom-3 right-3 h-8 px-3 rounded-full text-white text-xs font-semibold gap-1 shadow-md sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-200 hover:opacity-95"
+                        disabled={isOutOfStock}
+                        className="absolute bottom-3 right-3 h-8 px-3 rounded-full text-white text-xs font-semibold gap-1 shadow-md sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-200 hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed"
                         style={{ backgroundColor: accentHex }}
                         onClick={(e) => {
                             e.stopPropagation();
                             onQuickAdd(producto);
                         }}
                     >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>Agregar</span>
+                        {!isOutOfStock && <Plus className="h-3.5 w-3.5" />}
+                        <span>{isOutOfStock ? 'Agotado' : 'Agregar'}</span>
                     </Button>
                 )}
             </div>
@@ -112,10 +114,11 @@ export function ProductCard({
                     <Button
                         type="button"
                         size="icon"
-                        className="h-8 w-8 rounded-full text-white shrink-0 shadow-none hover:opacity-90"
+                        disabled={isOutOfStock}
+                        className="h-8 w-8 rounded-full text-white shrink-0 shadow-none hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed"
                         style={{ backgroundColor: accentHex }}
                         onClick={() => onQuickAdd(producto)}
-                        title="Agregar al carrito"
+                        title={isOutOfStock ? 'Producto agotado' : 'Agregar al carrito'}
                     >
                         <Plus className="h-3.5 w-3.5" />
                     </Button>

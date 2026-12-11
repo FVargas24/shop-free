@@ -15,6 +15,7 @@ interface ProductQuickViewDialogProps {
     onSelectColor: (color: ColorVariant) => void;
     quantity: number;
     onQuantityChange: (qty: number) => void;
+    inCartQuantity?: number;
     accentHex: string;
     onAddToCart: (product: Producto, talla?: string, color?: ColorVariant, qty?: number) => void;
 }
@@ -28,9 +29,15 @@ export function ProductQuickViewDialog({
     onSelectColor,
     quantity,
     onQuantityChange,
+    inCartQuantity = 0,
     accentHex,
     onAddToCart,
 }: ProductQuickViewDialogProps) {
+    const isOutOfStock = product ? product.stock !== null && product.stock <= 0 : false;
+    const remainingStock =
+        product && product.stock !== null ? Math.max(0, product.stock - inCartQuantity) : null;
+    const canIncrease = remainingStock === null || quantity < remainingStock;
+    const cannotAdd = isOutOfStock || (remainingStock !== null && remainingStock <= 0);
     return (
         <Dialog open={!!product} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-[680px] p-0 overflow-hidden rounded-2xl">
@@ -139,16 +146,20 @@ export function ProductQuickViewDialog({
                                     <div className="flex items-center border rounded-full overflow-hidden bg-background">
                                         <button
                                             type="button"
+                                            disabled={quantity <= 1 || cannotAdd}
+                                            aria-label="Disminuir cantidad"
                                             onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
-                                            className="px-3 py-1 hover:bg-muted font-bold text-sm"
+                                            className="px-3 py-1 hover:bg-muted font-bold text-sm disabled:opacity-35 disabled:cursor-not-allowed"
                                         >
                                             -
                                         </button>
                                         <span className="px-3 text-xs font-bold tabular-nums">{quantity}</span>
                                         <button
                                             type="button"
+                                            disabled={!canIncrease || cannotAdd}
+                                            aria-label="Aumentar cantidad"
                                             onClick={() => onQuantityChange(quantity + 1)}
-                                            className="px-3 py-1 hover:bg-muted font-bold text-sm"
+                                            className="px-3 py-1 hover:bg-muted font-bold text-sm disabled:opacity-35 disabled:cursor-not-allowed"
                                         >
                                             +
                                         </button>
@@ -157,13 +168,18 @@ export function ProductQuickViewDialog({
 
                                 <Button
                                     type="button"
-                                    className="w-full font-bold h-11 text-sm text-white rounded-full"
+                                    disabled={cannotAdd}
+                                    className="w-full font-bold h-11 text-sm text-white rounded-full disabled:opacity-50"
                                     style={{ backgroundColor: accentHex }}
                                     onClick={() =>
                                         onAddToCart(product, selectedTalla, selectedColor, quantity)
                                     }
                                 >
-                                    Agregar • Bs. {(product.precio * quantity).toFixed(2)}
+                                    {isOutOfStock
+                                        ? 'Agotado'
+                                        : remainingStock === 0
+                                          ? 'Máximo disponible en tu carrito'
+                                          : `Agregar • Bs. ${(product.precio * quantity).toFixed(2)}`}
                                 </Button>
                             </div>
                         </div>
