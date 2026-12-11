@@ -133,15 +133,19 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     </Button>
                 </div>
 
-                <div className="text-muted-foreground text-center text-xs pt-2 border-t border-border/60">
-                    ¿No tienes una cuenta aún?{' '}
-                    <Link 
-                        href={route('register')} 
-                        className="font-bold text-sky-600 dark:text-sky-400 hover:underline" 
-                        tabIndex={5}
+                <div className="pt-4 border-t border-border/60 space-y-2.5 text-center">
+                    <p className="text-xs font-medium text-muted-foreground">
+                        ¿Aún no tienes tu catálogo online?
+                    </p>
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="w-full h-11 rounded-xl font-extrabold text-sm border-2 border-sky-500/50 bg-sky-50/70 hover:bg-sky-100/80 text-sky-700 dark:bg-sky-950/40 dark:hover:bg-sky-950/70 dark:text-sky-300 shadow-xs transition-all"
                     >
-                        Crear tienda gratis
-                    </Link>
+                        <Link href={route('register')} tabIndex={5}>
+                            Crear tienda gratis
+                        </Link>
+                    </Button>
                 </div>
             </form>
         </AuthLayout>

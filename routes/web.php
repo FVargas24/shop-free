@@ -12,7 +12,7 @@ Route::get('/', function () {
     if (\Illuminate\Support\Facades\Auth::check() && \Illuminate\Support\Facades\Auth::user()->empresa) {
         return redirect()->route('dashboard', ['empresa' => \Illuminate\Support\Facades\Auth::user()->empresa->slug]);
     }
-    return redirect('/login');
+    return redirect('/register');
 })->name('home');
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {

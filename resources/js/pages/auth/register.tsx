@@ -652,11 +652,17 @@ export default function Register({
                     </div>
                 )}
 
-                <div className="text-muted-foreground text-center text-xs mt-2">
-                    ¿Ya tienes una cuenta registrada?{' '}
-                    <Link href={route('login')} className="font-bold text-sky-600 dark:text-sky-400 underline-offset-4 hover:underline">
-                        Inicia sesión aquí
-                    </Link>
+                <div className="pt-3 border-t border-border/60 text-center space-y-2">
+                    <p className="text-sm font-medium text-muted-foreground">
+                        ¿Ya tienes una cuenta registrada?
+                    </p>
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="w-full h-11 rounded-xl font-extrabold text-sm border-2 border-sky-500/40 bg-sky-50/60 hover:bg-sky-100/80 text-sky-700 dark:bg-sky-950/30 dark:hover:bg-sky-950/60 dark:text-sky-300"
+                    >
+                        <Link href={route('login')}>Inicia sesión aquí</Link>
+                    </Button>
                 </div>
             </form>
 
