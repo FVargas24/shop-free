@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\NuevaContrasenaMail;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -65,7 +67,10 @@ class PasswordResetLinkController extends Controller
             'remember_token' => Str::random(60),
         ])->save();
 
+        Mail::to($user->email)->send(new NuevaContrasenaMail($user, $newPassword));
+
         return back()->with([
+            'status' => "También enviamos tu nueva contraseña a {$user->email}.",
             'generated_password' => $newPassword,
             'reset_email' => $user->email,
         ]);
